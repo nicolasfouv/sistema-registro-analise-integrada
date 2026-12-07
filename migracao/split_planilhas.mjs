@@ -15,6 +15,25 @@ function cleanName(name) {
   return cleaned || 'aba';
 }
 
+// Limite máximo de caracteres para identificadores (colunas) no MySQL
+const MAX_COLUMN_LENGTH = 64;
+
+// Limpa, trunca e garante unicidade para nomes de coluna dentro da mesma aba
+function formatHeaderName(raw, usedCols) {
+  const base = raw.replace(/['"`]/g, '').replace(/[\r\n]+/g, ' ').trim();
+  if (!base) return '';
+
+  let name = base.slice(0, MAX_COLUMN_LENGTH).trim();
+  let n = 2;
+  while (usedCols.has(name.toLowerCase())) {
+    const suffix = `_${n}`;
+    name = `${base.slice(0, MAX_COLUMN_LENGTH - suffix.length).trim()}${suffix}`;
+    n += 1;
+  }
+  usedCols.add(name.toLowerCase());
+  return name;
+}
+
 // Garante que o nome do arquivo seja único dentro do conjunto já utilizado
 function uniqueName(base, used) {
   let name = base.trim().replace(/[ ]/g, '_');
@@ -27,6 +46,15 @@ function uniqueName(base, used) {
   return name;
 }
 
+// Latin-1 não tem aspas curvas, travessões nem reticências: troca por equivalentes simples
+function normalizeLatin1(s) {
+  return s
+    .replace(/[“”„‟]/g, '"')
+    .replace(/[‘’‚‛]/g, "'")
+    .replace(/[–—]/g, '-')
+    .replace(/…/g, '...');
+}
+
 async function run() {
   const root = path.dirname(fileURLToPath(import.meta.url));
   const outDir = path.join(root, 'planilhas', 'abas');
@@ -34,7 +62,7 @@ async function run() {
   // Planilhas (.xlsx) a serem processadas
   const sources = [
     'dados_registro_digital_de_anamnese.xlsx',
-    ''
+    'planilha_entrevistas.xlsx'
   ];
 
   // Cria a pasta de destino caso ela ainda não exista
@@ -56,10 +84,19 @@ async function run() {
     // Itera sobre cada aba da planilha
     for (const sheet of workbook.worksheets) {
       // Gera um nome de arquivo seguro e único baseado no nome da aba
-      const fileBase = uniqueName(cleanName(sheet.name), used);
+      const fileBase = source.split('.')[0] + '-' + uniqueName(cleanName(sheet.name), used);
 
-      // Determina o número total de colunas da planilha
-      const totalCols = sheet.columnCount || 1;
+      // Total de colunas = última coluna com algum valor (cabeçalho ou dado)
+      let totalCols = 0;
+      sheet.eachRow({ includeEmpty: false }, (row) => {
+        row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+          const v = cell.value;
+          const vazio = v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
+          if (!vazio) totalCols = Math.max(totalCols, colNumber);
+        });
+      });
+      totalCols = totalCols || 1;
+      const usedCols = new Set(); // controla nomes de colunas já utilizados para evitar duplicatas após truncamento
 
       // Converte um valor de célula em string
       function cellToString(cell, isHeader = false) {
@@ -88,8 +125,9 @@ async function run() {
         } else {
           val = String(cell.value);
         }
-        // No nome das colunas, remove possíveis ocorrências de ' ou "
-        if (isHeader) val = val.replace(/['"]/g, '').trim();
+        val = normalizeLatin1(val);
+        // No nome das colunas, limpa caracteres problemáticos, trunca em 64 caracteres e garante unicidade
+        if (isHeader) val = formatHeaderName(val, usedCols);
         // Envolve em aspas duplas se contiver vírgula, aspas ou quebra de linha
         if (val.includes('"') || val.includes(',') || val.includes('\n') || val.includes('\r')) {
           val = '"' + val.replace(/"/g, '""') + '"';
@@ -101,7 +139,9 @@ async function run() {
       sheet.eachRow({ includeEmpty: true }, (row) => {
         const cols = [];
         for (let c = 1; c <= totalCols; c++) {
-          cols.push(cellToString(row.getCell(c), row.number === 1));
+          let v = cellToString(row.getCell(c), row.number === 1);
+          if (row.number === 1 && v === '') v = `Coluna_${sheet.getColumn(c).letter}`;
+          cols.push(v);
         }
         csvLines.push(cols.join(','));
       });

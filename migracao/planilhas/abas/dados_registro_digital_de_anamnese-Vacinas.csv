@@ -1,0 +1,57 @@
+ID_Animal,Nome_Animal,Sexo,Protocolo V8,V8,Raiva,Data 1° V8,Data 2° V8,Data 3° V8,Data RAIVA 2025,Data RAIVA 2026,Carteiras entregues,Coluna_M,Coluna_N,Coluna_O,Coluna_P
+01 LMA,04_Faísca,Macho,Reforço,1,1,2025-04-24,,,2025-07-29,2026-08-01,https://drive.google.com/file/d/1ZfSAT3FIiU5qNV1h8iMXtFdNmiBdhI2z/view?usp=drive_link,,,V8,Raiva
+02 LMA,03_Duquesa,Macho,Reforço,1,1,2025-04-24,,,2025-07-29,2026-08-01,https://drive.google.com/file/d/14YTUgKnGv3PViMvb9jYzfZ1SYbzON3Br/view?usp=drive_link,,Aplicadas,17,1655751
+03LMA,05_Mel,Macho,Reforço,1,1,2025-06-30,,,2025-07-30,,,,Doadas,7,0
+04 LMA,02_Xita,Macho,Reforço,1,,2025-04-24,,,,2026-08-23,,,Recebidas,0,25
+05 LMA,08_Dara,Macho,Reforço,1,,2025-04-24,,,,,,,Total no estoque,0,0
+06 LMA,01_Scooby,Macho,Reforço,1,,2025-07-02,,,,,,,,,
+08 LMA,07_Mel,Macho,Reforço,1,1,2025-04-24,2026-06-28,,,2026-06-29,,,2026,V8,Raiva
+09 LMA,09_Pretinho,Macho,Reforço,1,,2025-04-24,,,,,,,Aplicadas,22,75
+10 LMA,10_Pirata,Macho,Reforço,1,,2025-04-24,2026-06-28,,,2026-06-29,https://drive.google.com/file/d/1dzEb7_IcqY8hKUDG22UbAEIr2zd1z5mC/view?usp=drive_link,,Doadas,0,0
+11 LMA,11_Tom,Macho,,,,2026-06-28,,,,2026-06-29,,,Recebidas,0,75
+12 LMA,12_Pretinho 2,Macho,Reforço,1,,2025-04-24,,,,,,,Total no estoque,0,0
+13 LMA,13_Kiara,Macho,Reforço,1,,2025-04-24,2026-06-28,,,2026-08-01,https://drive.google.com/file/d/1DHmak3lrTNtvx_ecIecYB59Wwoi7J8HA/view?usp=drive_link,,,,
+14 LMA,14_Capitão,Macho,Reforço,1,1,2025-04-24,2026-06-28,,2025-07-29,2026-08-01,https://drive.google.com/file/d/15Y2IY06FR_EWShXszbeAimbqrCUhzZFw/view?usp=drive_link,,,,
+15 LMA,15_Pandora,Macho,,,1,2026-06-28,,,2025-07-29,2026-08-01,,,,,
+16 LMA,16_Doce de leite,Macho,Reforço,1,1,2025-04-24,2026-06-28,,2025-07-30,2026-06-29,,,,,
+17 LMA,17_Ludmilla,Macho,Reforço,1,,2025-04-24,,,,2026-06-29,https://drive.google.com/file/d/1qpcEerlUHbT-j6IIs46eXI1y4YmNSRYb/view?usp=drive_link,,,,
+18 LMA,Teresa,Macho,,,,,,,,2026-06-29,,,,,
+19 LMA,19_Luke,Macho,,,1,,,,2025-07-29,,,,,,
+20 LMA,Fêmea(ausente),Macho,,,,,,,,,,,,,
+21 LMA,Bolinha,Macho,,,1,,,,2025-07-29,2026-08-24,,,,,
+22 LMA,Branquinha,Macho,,,,,,,,,,,,,
+23 LMA,Marimbondo,Macho,Reforço,1,1,2025-04-24,2026-06-28,,2025-07-29,2026-08-01,https://drive.google.com/file/d/1RGYlWepDJW7nUWDIjGlpr-gCtT3Cn7mI/view?usp=drive_link,,,,
+24 LMA,Amarelo,Macho,,,,,,,,,,,,,
+25 LMA,Bili,Macho,,,1,2026-06-27,,,2025-07-29,"NÃO VACINOU EM 07/26 DEVIDO CASTRAÇÃO AGENDADA, VACINAR APÓS A CASTRAÇÃO",,,,,
+26 LMA,Branca,Macho,,,,2026-06-28,,,,2026-08-24,,,,,
+27 LMA,Beethoven,Macho,,,,2026-06-28,,,,2026-08-01,,,,,
+28 LMA,Scooby,Macho,,,,2026-06-27,,,,"NÃO VACINOU EM 07/26 DEVIDO CASTRAÇÃO AGENDADA, VACINAR APÓS A CASTRAÇÃO",,,,,
+29 LMA,Fredy,Macho,,,,2026-06-27,,,,2026-08-01,,,,,
+30 LMA,Barbudinho,Macho,,,,2026-06-28,,,,2026-08-22,,,,,
+31 LMA,Luna,Macho,,,,2026-06-28,,,,2026-06-29,,,,,
+32 LMA,Kira,Macho,,,,2026-06-28,,,,2026-06-29,,,,,
+33 LMA,Pintadinho,Macho,,,,2026-06-28,,,,,,,,,
+34 LMA,Amarelão,Macho,,,,2026-06-28,,,,,,,,,
+35 LMA,35_Tigre,Macho,,,,2026-06-27,,,,2026-08-01,,,,,
+36 LMA,36_Querosene,Macho,,,,2026-06-27,,,,2026-08-01,,,,,
+37 LMA,Pirulito,Macho,,,,,,,,DESAPARECIDO,,,,,
+38 LMA,Tunico,Macho,,,,2026-08-23,,,,2026-08-23,,,,,
+39 LMA,CACHOEIRA,Macho,,,,,,,,2026-08-01,,,,,
+40 LMA,Iesca,Macho,,,,2026-06-27,,,,2026-06-29,,,,,
+41 LMA,Kia,Macho,,,,,,,,2026-08-01,,,,,
+,Filhote (Paulinho),Macho,Reforço,1,,2025-04-24,,,,,,,,,
+,Cachorro (Paulinho),Macho,Reforço,1,,2025-04-24,,,,,,,,,
+,Vitória (PEFBJ),Macho,Reforço,1,1,2025-07-02,,,2025-07-30,2026-08-23,,,,,
+,Jade (Vanderlei),Macho,,,1,,,,2025-07-29,2026-08-01,,,,,
+,Spike (Vanderlei),Macho,,,1,,,,2025-07-29,2026-08-01,,,,,
+,Alemão (Vanderlei),Macho,,,1,,,,2025-07-29,2026-08-01,,,,,
+,Petruco (PEFBJ),Macho,,,1,,,,2025-07-30,,,,,,
+,Filhote fêmea - Davi,Macho,,,,2026-06-28,2026-08-01,2026-08-22,,2026-08-22,,,,,
+,Filhote macho - Davi,Macho,,,,2026-06-28,2026-08-01,2026-08-22,,2026-08-22,,,,,
+,Thor - Valdir,Macho,,,1,,,,,2026-08-01,,,,,
+,Leão - Ronize,Macho,,,,,,,,2026-08-23,,,,,
+,Rajadinho (gato) - Ronize,Macho,,,,,,,,2026-08-23,,,,,
+,Bruno - Darlan,Macho,,,,,,,,2026-08-23,,,,,
+,Filhote (Sharpei) - Darlan,Macho,,,,,,,,2026-08-23,"Foi deixado com o tutor, pois nao foi possivel a contenção",,,,
+,Vizinha do Darlan,Macho,,,,,,,,2026-08-23,,,,,
+,Cachorra- Vitória,Macho,,,,,,,,2026-08-23,Vizinha da Soraia,,,,

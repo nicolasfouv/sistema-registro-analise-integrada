@@ -2,7 +2,7 @@
 USE mig_auxiliar;
 
 -- Script de comparação para verificar se os animais do registro de vacinação existem no banco de dados
-SELECT replace(a.ID_Animal, ' ', '') AS ID_Animal, a.Nome_Animal FROM vacinas a
+SELECT replace(a.ID_Animal, ' ', '') AS ID_Animal, a.Nome_Animal FROM `dados_registro_digital_de_anamnese-Vacinas` a
 WHERE (
     -- Animal com ID: a busca é feita somente pelo código
 	nullif(trim(a.ID_Animal), '') IS NOT NULL 

@@ -1,0 +1,194 @@
+ID_Animal,Nome_Animal,Data Coleta,Amostra,Data envio,Armazenamento,Status,Imagem,Observação,Coluna_J
+,01_Scooby,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,https://drive.google.com/file/d/1fB9DEvJaN2SfVfdZiqMeJByxARqMaRMf/view?usp=drive_link,,
+,02_Xita,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,,,
+,03_Duquesa,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,,,
+,04_Faísca,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,,,
+,05_Mel,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,,,
+,06_Theo,2024-12-16,Sangue (c/ e s/EDTA),2024-12-16,ScienceVet,Processada,,,
+,03_Duquesa,2025-01-30,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,https://drive.google.com/file/d/1gd5Ww9MRgLg9RhrS0ISKdiwsIO4Rr725/view?usp=drive_link,,
+,200_Alemão,2025-01-30,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,,,
+,07_Mel,2025-01-31,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,,,
+,09_Pretinho,2025-01-31,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,,,
+,10_Pirata,2025-01-31,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,,,
+,11_Tom,2025-01-31,Sangue (c/ e s/EDTA),2025-01-31,ScienceVet,Processada,,,
+,08_Dara,2025-03-10,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,https://drive.google.com/file/d/1eP48FEoPK-XGg5M0sSQUwva32-6HXiVe/view?usp=drive_link,,
+,12_Pretinho 2,2025-03-10,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+,13_Kiara,2025-03-10,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+,14_Capitão,2025-03-10,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+,15_Pandora,2025-03-10,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+01 LMA,04_Faísca,2025-03-10,Fezes,2025-03-11,LEIMA,Processada,,Formol,
+01 LMA,04_Faísca,2025-03-10,Fezes,2025-03-11,LEIMA,Armazenada,,Formol,
+01 LMA,04_Faísca,2025-03-10,Fezes,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+,X (Cesar),2025-03-10,Fezes,2025-03-11,LEIMA,Processada,,Formol,
+,X (Cesar),2025-03-10,Fezes,2025-03-11,LEIMA,Aguardando processamento,,Formol,
+,X (Cesar),2025-03-10,Fezes,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+,16_Doce de leite,2025-03-11,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+,17_Ludmilla,2025-03-11,Sangue (c/ e s/EDTA),2025-03-11,ScienceVet,Processada,,,
+06 LMA,01_Scooby,2025-03-11,Fezes,2025-03-11,LEIMA,Processada,,Formol,
+,02_Xita,2025-03-12,Medula,2025-03-12,LEMA,Armazenada,https://drive.google.com/file/d/1L4BjtNGOX8z4zbzpWpliQJ4mZ-3zro3Y/view?usp=drive_link,,
+,02_Xita,2025-03-12,Pelo,2025-03-12,LEMA,Armazenada,https://drive.google.com/file/d/1N544rf5MnZgRP28HbV-dVOwgAaMdvvAc/view?usp=drive_link,,
+,05_Mel,2025-03-12,Medula,2025-03-12,LEMA,Armazenada,https://drive.google.com/file/d/1zFzO-bsxqSdsrVYwFoIqEQXKt2sirF6c/view?usp=drive_link,,
+,05_Mel,2025-03-12,Pelo,2025-03-12,LEMA,Armazenada,https://drive.google.com/file/d/1fUwzCUj6WJxaQiphOTbU8hBhnFrR-_w8/view?usp=drive_link,,
+02 LMA,03_Duquesa,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+06 LMA,01_Scooby,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+07 LMA,06_Theo,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+03 LMA,5_Mel,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+01 LMA,04_Faísca,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+04 LMA,2_Xita,2025-03-12,Swab,2025-03-12,LEIMA,Armazenada,,Formol,
+08 LMA,07_Mel,2025-03-12,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+09 LMA,09_Pretinho,2025-03-12,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+10 LMA,10_Pirata,2025-03-12,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+11 LMA,11_Tom,2025-03-12,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+,03_Duquesa,2025-04-24,Sangue (c/ e s/EDTA),2025-04-24,ScienceVet,Processada,,,
+,04_Faísca,2025-04-24,Sangue (c/ e s/EDTA),2025-04-24,ScienceVet,Processada,,,
+04 LMA,02_Xita,2025-04-24,Fezes,2025-04-24,LEIMA,Armazenada,,Formol,
+04 LMA,02_Xita,2025-04-24,Fezes,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+01 LMA,04_Faísca,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+02 LMA,03_Duquesa,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+17 LMA,17_Ludmilla,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+05 LMA,8_Dara,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+10 LMA,10_Pirata,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+08 LMA,7_Mel,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+04 LMA,2_Xita,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+13 LMA,13_Kiara,2025-04-24,Swab,2025-04-24,LEIMA,Armazenada,,Formol,
+04 LMA,02_Xita,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+10 LMA,10_Pirata,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+02 LMA,03_Duquesa,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+01 LMA,04_Faísca,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+13 LMA,13_Kiara,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+05 LMA,8_Dara,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+08 LMA,7_Mel,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+17 LMA,17_Ludmilla,2025-04-24,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+,16_Doce de leite,2025-06-30,Sangue (c/ e s/EDTA),2025-07-01,ScienceVet,Processada,,,
+,2_Xita,2025-06-30,Sangue (c/ e s/EDTA),2025-07-01,ScienceVet,Processada,,,
+17 LMA,17_Ludmilla,2025-06-30,Fezes,2025-07-02,LEIMA,Aguardando processamento,,Formol,
+08 LMA,7_Mel,2025-06-30,Fezes,2025-07-02,LEIMA,Aguardando processamento,,Formol,
+03 LMA,5_Mel,2025-06-30,Fezes,2025-07-02,LEIMA,Aguardando processamento,,Formol,
+04 LMA,2_Xita,2025-06-30,Fezes,2025-07-02,LEIMA,Aguardando processamento,,Formol,
+,8_Dara,2025-07-01,Medula,2025-07-02,LEMA,Armazenada,,,
+,8_Dara,2025-07-01,Pelo,2025-07-02,LEMA,Armazenada,,,
+10 LMA ,10_Pirata,2025-07-28,Fecal Loops,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,https://drive.google.com/file/d/1QTUyXKp3ri9DuDFxdf-knhAF7d4QdryV/view?usp=drive_link,Álcool,Castração
+17 LMA,17_Ludmilla,2025-07-28,Fecal Loops,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,Castração
+18 LMA,Teresa,2025-07-28,Fecal Loops,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,Castração
+10 LMA ,10_Pirata,2025-07-28,Fecal Loops,2025-07-30,LEIMA,Armazenada,,Formol,Castração
+17 LMA,17_Ludmilla,2025-07-28,Fecal Loops,2025-07-30,LEIMA,Armazenada,,Formol,Castração
+18 LMA,Teresa,2025-07-28,Fecal Loops,2025-07-30,LEIMA,Armazenada,,Formol,Castração
+04 LMA,02_Xita,2025-07-28,Fezes,2025-07-30,LEIMA,Armazenada,https://drive.google.com/file/d/1AQZjZ6Fb1m22fQ3MdQys1hzXpRicFbHd/view?usp=drive_link,Álcool,
+04 LMA,02_Xita,2025-07-28,Fezes,2025-07-30,LEIMA,Armazenada,,Formol,
+04 LMA,02_Xita,2025-07-28,Fecal Loops,2025-07-30,LEIMA,Armazenada,,Formol,
+08 LMA,07_Mel,2025-07-28,Swab,2025-07-30,LEIMA,Armazenada,,Formol,
+02 LMA,03_Duquesa,2025-07-29,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+01 LMA,04_Faísca,2025-07-29,Fezes,2025-07-30,LEIMA,Armazenada,,Formol,
+01 LMA,04_Faísca,2025-07-29,Fezes,2025-07-30,LEIMA,Armazenada,,Álcool,
+19 LMA,Luke,2025-07-29,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+03 LMA,05_Mel,2025-07-30,Swab,2025-08-06,IOC-FIOCRUZ,Aguardando processamento,,Álcool,
+,,,,,,,,,
+23 LMA,23_Marimbondo,2025-10-08,Sangue (c/ e s/EDTA),,,,,,
+23 LMA,23_Marimbondo,2025-11-11,Sangue (c/ e s/EDTA),,,,,,
+,,,,,,,,,
+16 LMA,16_Doce de Leite,2025-12-17,Medula,,,,,,Castração
+16 LMA,16_Doce de Leite,2025-12-17,Pelo,,,,,,Castração
+16 LMA,16_Doce de Leite,2025-12-17,Fezes,,,,,Formol,Castração
+,,,,,,,,,
+11 LMA,11_Tom,2026-01-19,Medula,,,,,,Castração
+11 LMA,11_Tom,2026-01-19,Pelo,,,,,,Castração
+11 LMA,11_Tom,2026-01-19,Fecal Loops,,,,,Formol,Castração
+11 LMA,11_Tom,2026-01-19,Swab,,,,,Formol,Castração
+15 LMA,15_Pandora,2026-01-19,Medula,,,,,,Castração
+15 LMA,15_Pandora,2026-01-19,Pelo,,,,,,Castração
+15 LMA,15_Pandora,2026-01-19,Fecal Loops,,,,,Formol,Castração
+15 LMA,15_Pandora,2026-01-19,Swab,,,,,Formol,Castração
+11 LMA,11_Tom,2026-01-20,Sangue (c/ e s/EDTA),2026-01-21,ScienceVet,Processada,,,Coleta pós castração
+11 LMA,11_Tom,2026-01-20,Swab,,,,,Formol,
+15 LMA,15_Pandora,2026-01-20,Sangue (c/ e s/EDTA),2026-01-21,ScienceVet,Processada,,,Coleta pós castração
+4 LMA,04_Xita,2026-01-20,Sangue (c/ e s/EDTA),2026-01-21,ScienceVet,Processada,,,Finalizando projeto
+16 LMA,16_Doce de Leite,2026-01-20,Sangue (c/ e s/EDTA),2026-01-21,ScienceVet,Processada,,,Coleta pós castração
+02 LMA,02_Duquesa,2026-01-20,Swab,,,,,Formol,Finalizando projeto
+,,,,,,,,,
+02 LMA,02_Duquesa,2026-02-24,Swab,,,,,Formol,"Vermifugação final, sem a ultima coleta de sangue(não feita)"
+,,,,,,,,,
+26 LMA,26_Branca,2026-03-31,Fezes,,,,,Formol,"Amostragem, coleta inicial"
+26 LMA,26_Branca,2026-03-31,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+26 LMA,26_Branca,2026-03-31,Swab,,,,,Formol,"Amostragem, coleta inicial"
+27 LMA,27_Beethoven,2026-03-31,Sangue (c/ e s/EDTA),2026-04-01,ScienceVet,Processada,,,"Amostragem, coleta inicial"
+27 LMA,27_Beethoven,2026-03-31,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+27 LMA,27_Beethoven,2026-03-31,Swab,,,,,Formol,"Amostragem, coleta inicial"
+28 LMA,28_Scooby,2026-03-31,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+28 LMA,28_Scooby,2026-03-31,Swab,,,,,Formol,"Amostragem, coleta inicial"
+29 LMA,29_Fred,2026-03-31,Sangue (c/ e s/EDTA),2026-04-01,ScienceVet,Processada,,,"Amostragem, coleta inicial"
+29 LMA,29_Fred,2026-03-31,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+29 LMA,29_Fred,2026-03-31,Swab,,,,,Formol,"Amostragem, coleta inicial"
+03 LMA,09_Mel,2026-03-31,Sangue (c/ e s/EDTA),2026-04-01,ScienceVet,Processada,,,"Mel desapareceu, retornou e foi vermifugada"
+03 LMA,09_Mel,2026-03-31,Fecal Loops,,,,,Formol,"Mel desapareceu, retornou e foi vermifugada"
+03 LMA,09_Mel,2026-03-31,Swab,,,,,Formol,"Mel desapareceu, retornou e foi vermifugada"
+30 LMA,30_Barbudo,2026-03-31,Sangue (c/ e s/EDTA),2026-04-01,ScienceVet,Processada,,,"Amostragem, coleta inicial"
+30 LMA,30_Barbudo,2026-03-31,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+30 LMA,30_Barbudo,2026-03-31,Swab,,,,,Formol,"Amostragem, coleta inicial"
+,,,,,,,,,
+26 LMA,26_Branca,2026-04-25,Fecal Loops,,,,,Formol,"Refazendo do dia da amostragem, pois o fecal loop estava inadequado para coleta"
+27 LMA,27_Beethoven,2026-04-25,Fecal Loops,,,,,Formol,"Refazendo do dia da amostragem, pois o fecal loop estava inadequado para coleta"
+30 LMA,30_Barbudo,2026-04-25,Fecal Loops,,,,,Formol,"Refazendo do dia da amostragem, pois o fecal loop estava inadequado para coleta"
+28 LMA,28_Scooby,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,
+31 LMA,31_Luna,2026-04-26,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+31 LMA,31_Luna,2026-04-26,Swab,,,,,Formol,"Amostragem, coleta inicial"
+32 LMA,32_Kira,2026-04-26,Fecal Loops,,,,,Formol,"Amostragem, coleta inicial"
+32 LMA,32_Kira,2026-04-26,Swab,,,,,Formol,"Amostragem, coleta inicial"
+32 LMA,32_Kira,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,"Amostragem, coleta inicial"
+33 LMA,33_Pintadinho,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,"Amostragem, coleta inicial"
+34 LMA,34_Amarelo,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,"Amostragem, coleta inicial"
+34 LMA,34_Amarelo,2026-04-26,Swab,,,,,Formol,"Amostragem, coleta inicial"
+13 LMA,13_Kiara,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,Coleta para quadro de Erliquiose
+14 LMA,14_Capitão,2026-04-26,Sangue (c/ e s/EDTA),2026-04-27,ScienceVet,,,,Coleta final para vermifugação
+,,,,,,,,,
+23 LMA,23_Marimbondo ,2026-05-27,Sangue (c/ e s/EDTA),2026-05-28,ScienceVet,Processada,,,Coletado no caso de não encontrar exames anteriores
+35 LMA,35_Tigre,2026-05-27,Sangue (c/EDTA),2026-05-28,ScienceVet,Descartada,,,"Amostragem, coleta inicial (apenas com EDTA, coleta difícil, sangue coagulou)"
+36 LMA,36_Querosene,2026-05-27,Sangue (c/ e s/EDTA),2026-05-28,ScienceVet,Processada,,,"Amostragem, coleta inicial"
+36 LMA,36_Querosene,2026-05-27,Swab,,,Aguardando processamento,,,"Amostragem, coleta inicial"
+36 LMA,36_Querosene,2026-05-27,Fecal Loops,,,Aguardando processamento,,,"Amostragem, coleta inicial"
+37 LMA,37_Pirulito,2026-05-27,Sangue (c/EDTA),2026-05-28,ScienceVet,Processada,,,"Amostragem, coleta inicial (apenas com EDTA)"
+37 LMA,37_Pirulito,2026-05-27,Fecal Loops,,,Aguardando processamento,,,"Amostragem, coleta inicial (apenas com EDTA)"
+40 LMA,40_Iesca,2026-05-28,Sangue (c/ e s/EDTA),2026-05-28,ScienceVet,Processada,,,"Amostragem, coleta inicial"
+40 LMA,40_Iesca,2026-05-28,Swab,,,Aguardando processamento,,,"Amostragem, coleta inicial"
+40 LMA,40_Iesca,2026-05-28,Fecal Loops,,,Aguardando processamento,,,"Amostragem, coleta inicial"
+,,,,,,,,,
+08 LMA,08_Mel,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+08 LMA,08_Mel,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+08 LMA,08_Mel,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+11 LMA ,11_Tom,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+11 LMA ,11_Tom,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+11 LMA ,11_Tom,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+13_LMA,13_Kiara,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+13_LMA,13_Kiara,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+13_LMA,13_Kiara,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+15 LMA ,15_Pandora,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+15 LMA ,15_Pandora,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+15 LMA ,15_Pandora,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+16 LMA,16_Doce de Leite,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+16 LMA,16_Doce de Leite,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+16 LMA,16_Doce de Leite,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+26 LMA ,26_Branca,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,Início de vermifugação
+26 LMA ,26_Branca,2026-06-28,Swab,,,Aguardando processamento,,Formol,Início de vermifugação
+26 LMA ,26_Branca,2026-06-28,Fecal Loops,,,Aguardando processamento,,Formol,Início de vermifugação
+31 LMA ,31_Luna,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,"Faltou dados da primeira coleta, por isso foi coletado novamente para acrescentar informações "
+32 LMA,32_Kira,2026-06-28,Sangue (c/ e s/EDTA),2026-06-29,ScienceVet,Processada,,,"Faltou dados da primeira coleta, por isso foi coletado novamente para acrescentar informações "
+14 LMA,14_Capitão,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+21 LMA,21_Bolinha,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+22 LMA,22_Branquinha,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+25 LMA,25_Bili,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+28 LMA,28_Scooby,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+38 LMA,38_Tunico,2026-08-02,Sangue (c/ e s/EDTA),2026-08-03,ScienceVet,Processada,,,
+15 LMA,15_Pandora,2026-08-23,Sangue (c/ e s/EDTA),2026-08-24,ScienceVet,Processada,,,
+23 LMA,23_Marimbondo,2026-08-23,Sangue (c/ e s/EDTA),2026-08-24,ScienceVet,Processada,,,
+26 LMA,26_Branca,2026-08-23,Sangue (c/ e s/EDTA),2026-08-24,ScienceVet,Processada,,,
+31 LMA,31_Luna,2026-08-23,Sangue (c/ e s/EDTA),2026-08-24,ScienceVet,Processada,,,
+32 LMA,32_Kira,2026-08-23,Sangue (c/ e s/EDTA),2026-08-24,ScienceVet,Processada,,,
+14 LMA,14_Capitão,2026-10-05,Sangue (c/ e s/EDTA),2026-10-06,ScienceVet,Processada,,,
+27 LMA,27_Bethooven,2026-10-05,Sangue (c/ e s/EDTA),2026-10-06,ScienceVet,Processada,,,
+29 LMA,29_Fred,2026-10-05,Sangue (c/ e s/EDTA),2026-10-06,ScienceVet,Processada,,,
+30 LMA,30_Barbudinho,2026-10-05,Sangue (c/ e s/EDTA),2026-10-06,ScienceVet,Processada,,,
+35 LMA,35_Tigre,2026-11-02,Sangue (c/ e s/EDTA),2026-11-03,ScienceVet,Aguardando processamento,,,
+35 LMA,35_Tigre,2026-11-02,Fecal e Swab,2026-11-03,,Aguardando processamento,,,
+35 LMA,35_Tigre,2026-11-02,Pelo,2026-11-03,LEIMA,Aguardando processamento,,,
+38 LMA,38_Tunico,2026-11-02,Sangue (c/ e s/EDTA),2026-11-03,ScienceVet,Aguardando processamento,,,
+38 LMA,38_Tunico,2026-11-02,Fecal e Swab,2026-11-03,,Aguardando processamento,,,
+38 LMA,38_Tunico,2026-11-02,Pelo,2026-11-03,LEIMA,Aguardando processamento,,,
