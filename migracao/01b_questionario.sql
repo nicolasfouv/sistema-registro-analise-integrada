@@ -549,9 +549,3 @@ WHERE NOT EXISTS (
     AND t.`resposta_possivel` = v.`resposta_possivel`
 )
 ORDER BY v.`ordem`;
-
--- Conferência: valores acima dos esperados indicam perguntas ou opções que não vieram deste script (ex.: do script antigo)
-SELECT
-  (SELECT count(*) FROM `pergunta_tutor`) AS `perguntas`, 108 AS `perguntas_esperadas`,
-  (SELECT count(*) FROM `pergunta_tutor` WHERE `multipla_escolha` = 1) AS `multipla_escolha`, 4 AS `multipla_escolha_esperadas`,
-  (SELECT count(*) FROM `opcao_resposta_tutor`) AS `opcoes`, 147 AS `opcoes_esperadas`;
