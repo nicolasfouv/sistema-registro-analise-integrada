@@ -187,7 +187,6 @@ model liveAnimal {
   vaccineApplication vaccineApplication[]
   castration         castration?
   deworming          deworming?
-  animalInterview    animalInterview[]
   gpsTracking        gpsTracking?
   veterinarianVisit  veterinarianVisit[]
 
@@ -270,63 +269,12 @@ model trackingDevice {
   @@map("dispositivo_rastreio")
 }
 
-model animalInterview {
-  id               Int             @id @default(autoincrement())
-  liveAnimalId     Int             @map("id_animal_vivo")
-  tutorInterviewId Int?            @map("id_entrevista_tutor")
-  liveAnimal       liveAnimal      @relation(fields: [liveAnimalId], references: [id])
-  tutorInterview   tutorInterview? @relation(fields: [tutorInterviewId], references: [id])
-  animalAnswer     animalAnswer[]
-
-  @@index([liveAnimalId], map: "entrevista_animal_id_animal_vivo_fkey")
-  @@index([tutorInterviewId], map: "entrevista_animal_id_entrevista_tutor_fkey")
-  @@map("entrevista_animal")
-}
-
-model animalAnswer {
-  id                   Int                 @id @default(autoincrement())
-  animalInterviewId    Int                 @map("id_entrevista_animal")
-  animalQuestionId     Int                 @map("id_pergunta_animal")
-  text                 String?             @map("texto")
-  quantity             Int?                @map("quantidade")
-  animalAnswerOptionId Int?                @map("id_opcao_resposta_animal")
-  animalInterview      animalInterview     @relation(fields: [animalInterviewId], references: [id])
-  animalAnswerOption   animalAnswerOption? @relation(fields: [animalAnswerOptionId], references: [id])
-  animalQuestion       animalQuestion      @relation(fields: [animalQuestionId], references: [id])
-
-  @@index([animalInterviewId], map: "resposta_animal_id_entrevista_animal_fkey")
-  @@index([animalAnswerOptionId], map: "resposta_animal_id_opcao_resposta_animal_fkey")
-  @@index([animalQuestionId], map: "resposta_animal_id_pergunta_animal_fkey")
-  @@map("resposta_animal")
-}
-
-model animalQuestion {
-  id                 Int                  @id @default(autoincrement())
-  text               String               @unique @map("pergunta")
-  animalAnswerOption animalAnswerOption[]
-  animalAnswer       animalAnswer[]
-
-  @@map("pergunta_animal")
-}
-
-model animalAnswerOption {
-  id               Int            @id @default(autoincrement())
-  animalQuestionId Int            @map("id_pergunta_animal")
-  text             String         @map("resposta_possivel")
-  animalQuestion   animalQuestion @relation(fields: [animalQuestionId], references: [id])
-  animalAnswer     animalAnswer[]
-
-  @@index([animalQuestionId], map: "opcao_resposta_animal_id_pergunta_animal_fkey")
-  @@map("opcao_resposta_animal")
-}
-
 model tutorInterview {
   id              Int               @id @default(autoincrement())
   assigneeId      Int               @map("id_responsavel")
   tutorId         Int               @unique @map("id_tutor")
   date            DateTime          @map("data") @db.DateTime(0)
   notes           String?           @map("observacao")
-  animalInterview animalInterview[]
   assignee        veterinarian      @relation(fields: [assigneeId], references: [id])
   tutor           tutor             @relation(fields: [tutorId], references: [id])
   tutorAnswer     tutorAnswer[]
@@ -362,36 +310,49 @@ model enumGender {
 }
 
 model tutorAnswer {
-  id                  Int                @id @default(autoincrement())
-  tutorInterviewId    Int                @map("id_entrevista_tutor")
-  tutorQuestionId     Int                @map("id_pergunta_tutor")
-  text                String?            @map("texto")
-  quantity            Int?               @map("quantidade")
-  tutorAnswerOptionId Int?               @map("id_opcao_resposta_tutor")
-  tutorInterview      tutorInterview     @relation(fields: [tutorInterviewId], references: [id])
-  tutorAnswerOption   tutorAnswerOption? @relation(fields: [tutorAnswerOptionId], references: [id])
-  tutorQuestion       tutorQuestion      @relation(fields: [tutorQuestionId], references: [id])
+  id               Int                         @id @default(autoincrement())
+  tutorInterviewId Int                         @map("id_entrevista_tutor")
+  tutorQuestionId  Int                         @map("id_pergunta_tutor")
+  text             String?                     @map("texto")
+  quantity         Int?                        @map("quantidade")
+  tutorInterview   tutorInterview              @relation(fields: [tutorInterviewId], references: [id])
+  tutorQuestion    tutorQuestion               @relation(fields: [tutorQuestionId], references: [id])
+  selectedOptions  tutorAnswerSelectedOption[]
 
+  @@unique([tutorInterviewId, tutorQuestionId], map: "resposta_tutor_id_entrevista_tutor_id_pergunta_tutor_key")
   @@index([tutorInterviewId], map: "resposta_tutor_id_entrevista_tutor_fkey")
-  @@index([tutorAnswerOptionId], map: "resposta_tutor_id_opcao_resposta_tutor_fkey")
   @@index([tutorQuestionId], map: "resposta_tutor_id_pergunta_tutor_fkey")
   @@map("resposta_tutor")
 }
 
 model tutorAnswerOption {
-  id              Int           @id @default(autoincrement())
-  tutorQuestionId Int           @map("id_pergunta_tutor")
-  text            String        @map("resposta_possivel")
-  tutorQuestion   tutorQuestion @relation(fields: [tutorQuestionId], references: [id])
-  tutorAnswer     tutorAnswer[]
+  id              Int                         @id @default(autoincrement())
+  tutorQuestionId Int                         @map("id_pergunta_tutor")
+  text            String                      @map("resposta_possivel")
+  tutorQuestion   tutorQuestion               @relation(fields: [tutorQuestionId], references: [id])
+  selectedIn      tutorAnswerSelectedOption[]
 
+  @@unique([tutorQuestionId, text], map: "opcao_resposta_tutor_id_pergunta_tutor_resposta_possivel_key")
   @@index([tutorQuestionId], map: "opcao_resposta_tutor_id_pergunta_tutor_fkey")
   @@map("opcao_resposta_tutor")
+}
+
+// Opções marcadas em cada resposta (uma ou mais, conforme pergunta_tutor.multipla_escolha)
+model tutorAnswerSelectedOption {
+  tutorAnswerId       Int               @map("id_resposta_tutor")
+  tutorAnswerOptionId Int               @map("id_opcao_resposta_tutor")
+  tutorAnswer         tutorAnswer       @relation(fields: [tutorAnswerId], references: [id], onDelete: Cascade)
+  tutorAnswerOption   tutorAnswerOption @relation(fields: [tutorAnswerOptionId], references: [id])
+
+  @@id([tutorAnswerId, tutorAnswerOptionId])
+  @@index([tutorAnswerOptionId], map: "resposta_tutor_opcao_id_opcao_resposta_tutor_fkey")
+  @@map("resposta_tutor_opcao")
 }
 
 model tutorQuestion {
   id                Int                 @id @default(autoincrement())
   text              String              @unique @map("pergunta")
+  multipleChoice    Boolean             @default(false) @map("multipla_escolha")
   tutorAnswerOption tutorAnswerOption[]
   tutorAnswer       tutorAnswer[]
 

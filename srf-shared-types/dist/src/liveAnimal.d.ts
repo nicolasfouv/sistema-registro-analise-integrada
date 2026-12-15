@@ -28,7 +28,6 @@ export declare const getAllLiveAnimalOutputSchema: z.ZodObject<{
     hasDeworming: z.ZodBoolean;
     hasVeterinarianVisit: z.ZodBoolean;
     hasVaccineApplication: z.ZodBoolean;
-    hasAnimalInterview: z.ZodBoolean;
 }, z.z.core.$strip>;
 export declare const getFormOptionsAnimalOutputSchema: z.ZodObject<{
     species: z.ZodArray<z.ZodObject<{

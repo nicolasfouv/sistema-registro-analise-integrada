@@ -86,16 +86,10 @@ CREATE TABLE `tipo_medida_corporal_veterinario` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
  
-CREATE TABLE `pergunta_animal` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `pergunta` varchar(191) NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `pergunta_animal_pergunta_key` (`pergunta`)
-) ENGINE=InnoDB;
- 
 CREATE TABLE `pergunta_tutor` (
   `id` int NOT NULL AUTO_INCREMENT,
   `pergunta` varchar(191) NOT NULL,
+  `multipla_escolha` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `pergunta_tutor_pergunta_key` (`pergunta`)
 ) ENGINE=InnoDB;
@@ -317,42 +311,13 @@ CREATE TABLE `entrevista_tutor` (
   CONSTRAINT `fk_entrevista_tutor_responsavel` FOREIGN KEY (`id_responsavel`) REFERENCES `veterinario` (`id`)
 ) ENGINE=InnoDB;
  
-CREATE TABLE `entrevista_animal` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_animal_vivo` int NOT NULL,
-  `id_entrevista_tutor` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `entrevista_animal_id_animal_vivo_fkey` FOREIGN KEY (`id_animal_vivo`) REFERENCES `animal_vivo` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `entrevista_animal_id_entrevista_tutor_fkey` FOREIGN KEY (`id_entrevista_tutor`) REFERENCES `entrevista_tutor` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB;
- 
-CREATE TABLE `opcao_resposta_animal` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_pergunta_animal` int NOT NULL,
-  `resposta_possivel` varchar(191) NOT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `opcao_resposta_animal_id_pergunta_animal_fkey` FOREIGN KEY (`id_pergunta_animal`) REFERENCES `pergunta_animal` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB;
- 
 CREATE TABLE `opcao_resposta_tutor` (
   `id` int NOT NULL AUTO_INCREMENT,
   `id_pergunta_tutor` int NOT NULL,
   `resposta_possivel` varchar(191) NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `opcao_resposta_tutor_id_pergunta_tutor_resposta_possivel_key` (`id_pergunta_tutor`,`resposta_possivel`),
   CONSTRAINT `opcao_resposta_tutor_id_pergunta_tutor_fkey` FOREIGN KEY (`id_pergunta_tutor`) REFERENCES `pergunta_tutor` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB;
- 
-CREATE TABLE `resposta_animal` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_entrevista_animal` int NOT NULL,
-  `id_pergunta_animal` int NOT NULL,
-  `texto` varchar(191) DEFAULT NULL,
-  `quantidade` int DEFAULT NULL,
-  `id_opcao_resposta_animal` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `resposta_animal_id_entrevista_animal_fkey` FOREIGN KEY (`id_entrevista_animal`) REFERENCES `entrevista_animal` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `resposta_animal_id_opcao_resposta_animal_fkey` FOREIGN KEY (`id_opcao_resposta_animal`) REFERENCES `opcao_resposta_animal` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `resposta_animal_id_pergunta_animal_fkey` FOREIGN KEY (`id_pergunta_animal`) REFERENCES `pergunta_animal` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
  
 CREATE TABLE `resposta_tutor` (
@@ -361,11 +326,19 @@ CREATE TABLE `resposta_tutor` (
   `id_pergunta_tutor` int NOT NULL,
   `texto` varchar(191) DEFAULT NULL,
   `quantidade` int DEFAULT NULL,
-  `id_opcao_resposta_tutor` int DEFAULT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `resposta_tutor_id_entrevista_tutor_id_pergunta_tutor_key` (`id_entrevista_tutor`,`id_pergunta_tutor`),
   CONSTRAINT `resposta_tutor_id_entrevista_tutor_fkey` FOREIGN KEY (`id_entrevista_tutor`) REFERENCES `entrevista_tutor` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `resposta_tutor_id_opcao_resposta_tutor_fkey` FOREIGN KEY (`id_opcao_resposta_tutor`) REFERENCES `opcao_resposta_tutor` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `resposta_tutor_id_pergunta_tutor_fkey` FOREIGN KEY (`id_pergunta_tutor`) REFERENCES `pergunta_tutor` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
+ 
+CREATE TABLE `resposta_tutor_opcao` (
+  `id_resposta_tutor` int NOT NULL,
+  `id_opcao_resposta_tutor` int NOT NULL,
+  PRIMARY KEY (`id_resposta_tutor`,`id_opcao_resposta_tutor`),
+  KEY `resposta_tutor_opcao_id_opcao_resposta_tutor_fkey` (`id_opcao_resposta_tutor`),
+  CONSTRAINT `resposta_tutor_opcao_id_resposta_tutor_fkey` FOREIGN KEY (`id_resposta_tutor`) REFERENCES `resposta_tutor` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `resposta_tutor_opcao_id_opcao_resposta_tutor_fkey` FOREIGN KEY (`id_opcao_resposta_tutor`) REFERENCES `opcao_resposta_tutor` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
  
 -- 5) RASTREIO GPS
@@ -858,9 +831,9 @@ INSERT INTO `grupo` VALUES
  
 -- Usuários (ATENÇÃO: contas de exemplo; troque as senhas antes de usar em produção)
 INSERT INTO `usuario` VALUES
-('09af1365-644c-4dd7-8a4b-f00b57024c95','Usuário Super Admin Exemplo','superadmin@exemplo.com','$2b$10$.OBvQt/OnVzFkMrrZ37/BeCrIiqsn93Ww04pxiwZKfCVyE4dHI/o2','0',NULL),
-('5d98ce9c-07fa-4046-b40e-54ff4c733590','Usuário Comum Exemplo','comum@exemplo.com','$2b$10$22PRwChwS218eAJNzkfrWOkwzqwSa3fantASuJoBCkKD7wzN/jqtq','2',NULL),
-('84ca85ea-1347-4b64-9525-b59a12aaee56','Usuário Admin Exemplo','admin@exemplo.com','$2b$10$wBU39Gj69jp2Jktjr6o2iuXzcNCn9EDdpkcQKq8Nms2UaMlUlXUpy','1',NULL);
+('09af1365-644c-4dd7-8a4b-f00b57024c95','Usuário Super Admin Exemplo','superadmin@exemplo.com','$2b$10$rcJhopkEZK93JfTp7wK3ReId/yK.C2luTpugGNaRTGTaVw83KO.5S','0',NULL),
+('5d98ce9c-07fa-4046-b40e-54ff4c733590','Usuário Comum Exemplo','comum@exemplo.com','$2b$10$FAxZHnw2iWU0TBzcdrs06e8OJYXHHUkxZ47AyvjgskSZgm1VWntSa','2',NULL),
+('84ca85ea-1347-4b64-9525-b59a12aaee56','Usuário Admin Exemplo','admin@exemplo.com','$2b$10$mwzkHXpR6TV9xKw4jLPdAO.H97ZaTn6jZy5m7Y22AyIQt.QSnfzFS','1',NULL);
  
 -- Categorias, subcategorias e formulários
 INSERT INTO `categoria` VALUES

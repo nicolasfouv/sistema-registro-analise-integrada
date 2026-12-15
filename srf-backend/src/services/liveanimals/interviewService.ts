@@ -4,8 +4,11 @@ import {
     type GetAllInterviewOutput,
     type GetFormOptionsInterviewOutput,
     type CreateInterviewInput,
-    type UpdateInterviewInput
+    type UpdateInterviewInput,
+    type InterviewAnswerInput
 } from "srf-shared-types";
+
+type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 export class InterviewService {
     private auditService = new AuditService();
@@ -18,7 +21,13 @@ export class InterviewService {
                 id: true,
                 assignee: { select: { id: true, name: true } },
                 tutorId: true,
-                tutor: { select: { id: true, name: true } },
+                tutor: {
+                    select: {
+                        id: true,
+                        name: true,
+                        liveAnimal: { select: { code: true }, orderBy: { code: 'asc' } }
+                    }
+                },
                 date: true,
                 notes: true,
                 tutorAnswer: {
@@ -27,24 +36,12 @@ export class InterviewService {
                         tutorQuestion: { select: { text: true } },
                         text: true,
                         quantity: true,
-                        tutorAnswerOption: { select: { text: true } },
-                    }
-                },
-                animalInterview: {
-                    select: {
-                        id: true,
-                        liveAnimalId: true,
-                        liveAnimal: { select: { id: true, code: true } },
-                        animalAnswer: {
-                            select: {
-                                animalQuestionId: true,
-                                animalQuestion: { select: { text: true } },
-                                text: true,
-                                quantity: true,
-                                animalAnswerOption: { select: { text: true } },
-                            }
+                        selectedOptions: {
+                            select: { tutorAnswerOption: { select: { id: true, text: true } } },
+                            orderBy: { tutorAnswerOptionId: 'asc' }
                         }
-                    }
+                    },
+                    orderBy: { tutorQuestionId: 'asc' }
                 }
             },
             orderBy: { date: 'desc' }
@@ -73,38 +70,21 @@ export class InterviewService {
             interviews.map(async (i) => {
                 const permission = await this.auditService.canUserEditRecord(requesterId, this.tableName, String(i.id), this.formId);
 
-                function formatAnswer(answer: { text: string | null; quantity: number | null; tutorAnswerOption: { text: string } | null }): string {
-                    if (answer.tutorAnswerOption) return answer.tutorAnswerOption.text;
-                    if (answer.text) return answer.text;
-                    if (answer.quantity !== null && answer.quantity !== undefined) return String(answer.quantity);
-                    return '';
-                }
-
-                function formatAnimalAnswer(answer: { text: string | null; quantity: number | null; animalAnswerOption: { text: string } | null }): string {
-                    if (answer.animalAnswerOption) return answer.animalAnswerOption.text;
-                    if (answer.text) return answer.text;
-                    if (answer.quantity !== null && answer.quantity !== undefined) return String(answer.quantity);
-                    return '';
+                // Opções marcadas e texto livre em uma única linha
+                function formatAnswer(answer: { text: string | null; quantity: number | null; selectedOptions: { tutorAnswerOption: { text: string } }[] }): string {
+                    const parts = answer.selectedOptions.map(so => so.tutorAnswerOption.text);
+                    if (answer.text) parts.push(answer.text);
+                    if (parts.length === 0 && answer.quantity !== null && answer.quantity !== undefined) parts.push(String(answer.quantity));
+                    return parts.join('; ');
                 }
 
                 const tutorAnswers = i.tutorAnswer.map(a => ({
                     questionId: a.tutorQuestionId,
                     questionText: a.tutorQuestion.text,
-                    answerText: formatAnswer(a)
+                    answerText: formatAnswer(a),
+                    answerOptionIds: a.selectedOptions.map(so => so.tutorAnswerOption.id),
+                    text: a.text ?? undefined
                 }));
-
-                const animalInterviews = i.animalInterview.map(ai => ({
-                    id: ai.id,
-                    liveAnimalId: ai.liveAnimalId,
-                    liveAnimalCode: ai.liveAnimal.code,
-                    answers: ai.animalAnswer.map(aa => ({
-                        questionId: aa.animalQuestionId,
-                        questionText: aa.animalQuestion.text,
-                        answerText: formatAnimalAnswer(aa)
-                    })),
-                }));
-
-                const liveAnimalCodes = animalInterviews.map(ai => ai.liveAnimalCode).join(', ');
 
                 return {
                     id: i.id,
@@ -117,8 +97,7 @@ export class InterviewService {
                     date: i.date.toISOString(),
                     notes: i.notes || undefined,
                     tutorAnswers: tutorAnswers,
-                    animalInterviews: animalInterviews,
-                    liveAnimalCodes: liveAnimalCodes
+                    liveAnimalCodes: i.tutor.liveAnimal.map(la => la.code).join(', ')
                 };
             })
         );
@@ -137,34 +116,14 @@ export class InterviewService {
             orderBy: { name: 'asc' }
         });
 
-        const liveAnimals = await prisma.liveAnimal.findMany({
-            select: { id: true, code: true, tutorId: true },
-            orderBy: { name: 'asc' }
-        });
-
-        const liveAnimalsWithTutors = liveAnimals.filter(la => la.tutorId !== null).map(la => ({
-            id: la.id,
-            code: la.code,
-            tutorId: la.tutorId!,
-        }));
-
         const tutorQuestions = await prisma.tutorQuestion.findMany({
             select: {
                 id: true,
                 text: true,
+                multipleChoice: true,
                 tutorAnswerOption: {
-                    select: { id: true, text: true }
-                }
-            },
-            orderBy: { id: 'asc' }
-        });
-
-        const animalQuestions = await prisma.animalQuestion.findMany({
-            select: {
-                id: true,
-                text: true,
-                animalAnswerOption: {
-                    select: { id: true, text: true }
+                    select: { id: true, text: true },
+                    orderBy: { id: 'asc' }
                 }
             },
             orderBy: { id: 'asc' }
@@ -176,15 +135,61 @@ export class InterviewService {
             tutorQuestions: tutorQuestions.map(q => ({
                 id: q.id,
                 text: q.text,
+                multipleChoice: q.multipleChoice,
                 options: q.tutorAnswerOption.map(o => ({ id: o.id, text: o.text })),
-            })),
-            liveAnimals: liveAnimalsWithTutors,
-            animalQuestions: animalQuestions.map(a => ({
-                id: a.id,
-                text: a.text,
-                options: a.animalAnswerOption.map(o => ({ id: o.id, text: o.text })),
             }))
         };
+    }
+
+    // Verifica se as perguntas e opções informadas são válidas
+    private async validateAnswers(answers: InterviewAnswerInput[]) {
+        const questionIds = answers.map(a => a.questionId);
+        if (new Set(questionIds).size !== questionIds.length) {
+            throw new Error('Há mais de uma resposta para a mesma pergunta.');
+        }
+
+        const questions = await prisma.tutorQuestion.findMany({
+            where: { id: { in: questionIds } },
+            select: {
+                id: true,
+                multipleChoice: true,
+                tutorAnswerOption: { select: { id: true } }
+            }
+        });
+        const questionMap = new Map(questions.map(q => [q.id, q]));
+
+        for (const answer of answers) {
+            const question = questionMap.get(answer.questionId);
+            if (!question) throw new Error('Pergunta não encontrada.');
+
+            const optionIds = answer.answerOptionIds ?? [];
+            if (new Set(optionIds).size !== optionIds.length) {
+                throw new Error('A mesma opção foi marcada mais de uma vez.');
+            }
+            if (!question.multipleChoice && optionIds.length > 1) {
+                throw new Error('Uma pergunta que não é de múltipla escolha recebeu mais de uma opção.');
+            }
+            const validOptionIds = new Set(question.tutorAnswerOption.map(o => o.id));
+            if (optionIds.some(id => !validOptionIds.has(id))) {
+                throw new Error('Uma das opções marcadas não pertence à pergunta.');
+            }
+        }
+    }
+
+    // Cria as respostas da entrevista com as opções marcadas
+    private async createAnswers(tx: TransactionClient, tutorInterviewId: number, answers: InterviewAnswerInput[]) {
+        for (const answer of answers) {
+            await tx.tutorAnswer.create({
+                data: {
+                    tutorInterviewId: tutorInterviewId,
+                    tutorQuestionId: answer.questionId,
+                    text: answer.text?.trim() || null,
+                    selectedOptions: {
+                        create: (answer.answerOptionIds ?? []).map(optionId => ({ tutorAnswerOptionId: optionId }))
+                    }
+                }
+            });
+        }
     }
 
     async create(data: CreateInterviewInput, requesterId: string) {
@@ -194,19 +199,7 @@ export class InterviewService {
         });
         if (existingInterview) throw new Error('Já existe uma entrevista para este tutor.');
 
-        // Verifica se os animais estão associados ao tutor
-        if (data.animalInterviews.length > 0) {
-            const animalIds = data.animalInterviews.map(ai => ai.liveAnimalId);
-            const animalAssociation = await prisma.liveAnimal.findMany({
-                where: {
-                    id: { in: animalIds },
-                    tutorId: data.tutorId
-                }
-            });
-            if (animalAssociation.length !== animalIds.length) {
-                throw new Error('Um ou mais animais não estão associados ao tutor.');
-            }
-        }
+        await this.validateAnswers(data.answers);
 
         return prisma.$transaction(async (tx) => {
             // Cria a entrevista do tutor
@@ -219,41 +212,8 @@ export class InterviewService {
                 }
             });
 
-            // Cria as respostas do tutor
-            for (const answer of data.answers) {
-                await tx.tutorAnswer.create({
-                    data: {
-                        tutorInterviewId: interview.id,
-                        tutorQuestionId: answer.questionId,
-                        text: answer.answerOptionId ? null : (answer.text || null),
-                        tutorAnswerOptionId: answer.answerOptionId || null,
-                    }
-                });
-            }
-
-            // Cria as entrevistas dos animais
-            for (const animalInterviewInput of data.animalInterviews) {
-                const animalInterview = await tx.animalInterview.create({
-                    data: {
-                        tutorInterviewId: interview.id,
-                        liveAnimalId: animalInterviewInput.liveAnimalId
-                    }
-                });
-
-                // Cria as respostas do animal
-                for (const answer of animalInterviewInput.answers) {
-                    await tx.animalAnswer.create({
-                        data: {
-                            animalInterviewId: animalInterview.id,
-                            animalQuestionId: answer.questionId,
-                            text: answer.answerOptionId ? null : (answer.text || null),
-                            animalAnswerOptionId: answer.answerOptionId || null,
-                        }
-                    });
-                }
-            }
-
-
+            // Cria as respostas
+            await this.createAnswers(tx, interview.id, data.answers);
 
             // Audit log
             const changes = [
@@ -286,6 +246,8 @@ export class InterviewService {
         });
         if (duplicate) throw new Error('Já existe uma entrevista para este tutor.');
 
+        await this.validateAnswers(data.answers);
+
         return prisma.$transaction(async (tx) => {
             // Atualiza a entrevista
             const interview = await tx.tutorInterview.update({
@@ -298,85 +260,11 @@ export class InterviewService {
                 }
             });
 
-            // Remove respostas do tutor antigas e recria
+            // Remove as respostas antigas (as opções marcadas são removidas em cascata) e recria
             await tx.tutorAnswer.deleteMany({
                 where: { tutorInterviewId: recordId }
             });
-
-            for (const answer of data.answers) {
-                await tx.tutorAnswer.create({
-                    data: {
-                        tutorInterviewId: interview.id,
-                        tutorQuestionId: answer.questionId,
-                        text: answer.answerOptionId ? null : (answer.text || null),
-                        tutorAnswerOptionId: answer.answerOptionId || null,
-                    }
-                });
-            }
-
-            // Buscar animal interviews existentes vinculadas a esta entrevista
-            const existingAnimalInterviews = await tx.animalInterview.findMany({
-                where: { tutorInterviewId: recordId },
-                select: { id: true, liveAnimalId: true }
-            });
-
-            const inputAnimalIds = new Set(data.animalInterviews.map(ai => ai.liveAnimalId));
-            const existingAnimalIds = new Map(existingAnimalInterviews.map(ai => [ai.liveAnimalId, ai.id]));
-
-            // Excluir animal interviews que foram removidas (e suas respostas)
-            for (const existingAi of existingAnimalInterviews) {
-                if (!inputAnimalIds.has(existingAi.liveAnimalId)) {
-                    await tx.animalAnswer.deleteMany({
-                        where: { animalInterviewId: existingAi.id }
-                    });
-                    await tx.animalInterview.delete({
-                        where: { id: existingAi.id }
-                    });
-                }
-            }
-
-            // Para cada animal no input: atualizar existente ou criar novo
-            for (const animalInterviewInput of data.animalInterviews) {
-                const existingAiId = existingAnimalIds.get(animalInterviewInput.liveAnimalId);
-
-                if (existingAiId) {
-                    // Já existe vinculada a esta entrevista → atualizar respostas
-                    await tx.animalAnswer.deleteMany({
-                        where: { animalInterviewId: existingAiId }
-                    });
-
-                    for (const answer of animalInterviewInput.answers) {
-                        await tx.animalAnswer.create({
-                            data: {
-                                animalInterviewId: existingAiId,
-                                animalQuestionId: answer.questionId,
-                                text: answer.answerOptionId ? null : (answer.text || null),
-                                animalAnswerOptionId: answer.answerOptionId || null,
-                            }
-                        });
-                    }
-                } else {
-                    // Criar nova animal interview
-                    const newAi = await tx.animalInterview.create({
-                        data: {
-                            tutorInterviewId: interview.id,
-                            liveAnimalId: animalInterviewInput.liveAnimalId
-                        }
-                    });
-
-                    for (const answer of animalInterviewInput.answers) {
-                        await tx.animalAnswer.create({
-                            data: {
-                                animalInterviewId: newAi.id,
-                                animalQuestionId: answer.questionId,
-                                text: answer.answerOptionId ? null : (answer.text || null),
-                                animalAnswerOptionId: answer.answerOptionId || null,
-                            }
-                        });
-                    }
-                }
-            }
-
+            await this.createAnswers(tx, interview.id, data.answers);
 
             // Audit log
             const changes = [
@@ -400,22 +288,8 @@ export class InterviewService {
             });
             if (!existing) throw new Error('Entrevista não encontrada.');
 
-            // Remove respostas do tutor primeiro
+            // Remove as respostas primeiro (as opções marcadas são removidas em cascata)
             await tx.tutorAnswer.deleteMany({
-                where: { tutorInterviewId: recordId }
-            });
-
-            // Exclui entrevistas de animais vinculadas e suas respostas
-            const linkedAnimalInterviews = await tx.animalInterview.findMany({
-                where: { tutorInterviewId: recordId },
-                select: { id: true }
-            });
-            for (const ai of linkedAnimalInterviews) {
-                await tx.animalAnswer.deleteMany({
-                    where: { animalInterviewId: ai.id }
-                });
-            }
-            await tx.animalInterview.deleteMany({
                 where: { tutorInterviewId: recordId }
             });
 

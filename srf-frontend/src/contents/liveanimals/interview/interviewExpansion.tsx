@@ -67,11 +67,11 @@ export function InterviewExpansion({ item, close, refresh }: { item: GetAllInter
             </div>
             <hr className="border-gray-200" />
 
-            {/* Respostas sobre o tutor */}
+            {/* Respostas da entrevista */}
             {(item.tutorAnswers?.length ?? 0) > 0 && (
                 <>
                     <div className="flex justify-between items-center pb-1 mb-2 border-b border-gray-600">
-                        <h3 className="font-bold text-text-main uppercase">Respostas sobre o Tutor</h3>
+                        <h3 className="font-bold text-text-main uppercase">Respostas da Entrevista</h3>
                     </div>
                     <div className="gap-2 w-full text-sm grid grid-cols-2 mb-2">
                         {item.tutorAnswers.map(a => (
@@ -84,26 +84,6 @@ export function InterviewExpansion({ item, close, refresh }: { item: GetAllInter
                 </>
             )}
 
-            {/* Respostas sobre os animais */}
-            {(item.animalInterviews?.length ?? 0) > 0 && (
-                <>
-                    {item.animalInterviews.map(ai => (
-                        <div key={ai.id} className="flex flex-col w-full">
-                            <div className="flex justify-between items-center pb-1 mb-2 border-b border-gray-600">
-                                <h3 className="font-bold text-text-main uppercase">Respostas sobre o Animal {ai.liveAnimalCode}</h3>
-                            </div>
-                            <div className="gap-2 w-full text-sm grid grid-cols-2 mb-2">
-                                {ai.answers.map(a => (
-                                    <div key={a.questionId} className="flex flex-col w-full">
-                                        <label className="ml-1 font-bold">{a.questionText}</label>
-                                        <input type="text" disabled value={a.answerText || 'Sem resposta'} className="mb-2 border border-border rounded px-2 py-1 text-text-input" />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </>
-            )}
             <div className="flex justify-between items-center pb-1 mb-2 border-b border-gray-600">
                 <h3 className="font-bold text-text-main uppercase">Sobre a Entrevista</h3>
             </div>

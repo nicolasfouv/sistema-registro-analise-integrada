@@ -4,14 +4,10 @@ import z from 'zod';
 export const answerOutputSchema = z.object({
     questionId: z.number().int(),
     questionText: z.string(),
-    answerText: z.string()
-});
-
-export const animalInterviewOutputSchema = z.object({
-    id: z.number().int(),
-    liveAnimalId: z.number().int(),
-    liveAnimalCode: z.string(),
-    answers: z.array(answerOutputSchema)
+    // Opções marcadas e texto livre, prontos para exibição
+    answerText: z.string(),
+    answerOptionIds: z.array(z.number().int()),
+    text: z.string().optional()
 });
 
 export const getAllInterviewOutputSchema = z.object({
@@ -26,9 +22,8 @@ export const getAllInterviewOutputSchema = z.object({
     dateFormatted: z.string().optional(),
     notes: z.string().optional(),
     tutorAnswers: z.array(answerOutputSchema),
-    animalInterviews: z.array(animalInterviewOutputSchema),
-    // Campo auxiliar para filtragem por nome do animal
-    liveAnimaCodes: z.string().optional()
+    // Campo auxiliar para filtragem pelos códigos dos animais do tutor
+    liveAnimalCodes: z.string().optional()
 });
 
 // Form Options
@@ -40,6 +35,7 @@ export const questionOptionSchema = z.object({
 export const questionFormSchema = z.object({
     id: z.number().int(),
     text: z.string(),
+    multipleChoice: z.boolean(),
     options: z.array(questionOptionSchema)
 });
 
@@ -49,12 +45,6 @@ export const getFormOptionsInterviewOutputSchema = z.object({
         name: z.string(),
     })),
     tutorQuestions: z.array(questionFormSchema),
-    liveAnimals: z.array(z.object({
-        id: z.number().int(),
-        code: z.string(),
-        tutorId: z.number().int(),
-    })),
-    animalQuestions: z.array(questionFormSchema),
     assignees: z.array(z.object({
         id: z.number().int(),
         name: z.string().nonempty(),
@@ -65,12 +55,8 @@ export const getFormOptionsInterviewOutputSchema = z.object({
 export const interviewAnswerInputSchema = z.object({
     questionId: z.number().int({ error: 'ID da pergunta inválido' }),
     text: z.string().optional().nullable(),
-    answerOptionId: z.number().int().optional().nullable(),
-});
-
-export const animalInterviewInputSchema = z.object({
-    liveAnimalId: z.number().int({ error: 'ID do animal inválido' }),
-    answers: z.array(interviewAnswerInputSchema)
+    // Uma opção, ou várias se a pergunta for de múltipla escolha
+    answerOptionIds: z.array(z.number().int({ error: 'ID da opção inválido' })).optional(),
 });
 
 export const createInterviewInputSchema = z.object({
@@ -78,7 +64,6 @@ export const createInterviewInputSchema = z.object({
     date: z.string({ error: 'Data inválida' }),
     notes: z.string().optional(),
     answers: z.array(interviewAnswerInputSchema),
-    animalInterviews: z.array(animalInterviewInputSchema),
     assigneeId: z.number().int()
 });
 
@@ -87,16 +72,13 @@ export const updateInterviewInputSchema = z.object({
     date: z.string({ error: 'Data inválida' }),
     notes: z.string().optional(),
     answers: z.array(interviewAnswerInputSchema),
-    animalInterviews: z.array(animalInterviewInputSchema),
     assigneeId: z.number().int()
 });
 
 // Types
 export type AnswerOutput = z.infer<typeof answerOutputSchema>;
-export type AnimalInterviewOutput = z.infer<typeof animalInterviewOutputSchema>;
 export type GetAllInterviewOutput = z.infer<typeof getAllInterviewOutputSchema>;
 export type GetFormOptionsInterviewOutput = z.infer<typeof getFormOptionsInterviewOutputSchema>;
 export type InterviewAnswerInput = z.infer<typeof interviewAnswerInputSchema>;
-export type AnimalInterviewInput = z.infer<typeof animalInterviewInputSchema>;
 export type CreateInterviewInput = z.infer<typeof createInterviewInputSchema>;
 export type UpdateInterviewInput = z.infer<typeof updateInterviewInputSchema>;

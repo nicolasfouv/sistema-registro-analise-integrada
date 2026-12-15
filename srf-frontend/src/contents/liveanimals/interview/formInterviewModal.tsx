@@ -19,12 +19,7 @@ interface InterviewFormModalProps {
 interface AnswerState {
     questionId: number;
     text: string;
-    answerOptionId: number | null;
-}
-
-interface AnimalInterviewState {
-    liveAnimalId: number;
-    answers: AnswerState[];
+    answerOptionIds: number[];
 }
 
 export function InterviewFormModal({ interview, close, refresh }: InterviewFormModalProps) {
@@ -41,7 +36,6 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
     const [assigneeId, setAssigneeId] = useState<number | ''>(interview?.assigneeId ?? '');
     const [note, setNote] = useState<string>(interview?.notes ?? '');
     const [answers, setAnswers] = useState<AnswerState[]>([]);
-    const [animalInterviews, setAnimalInterviews] = useState<AnimalInterviewState[]>([]);
 
     useEffect(() => {
         async function loadOptions() {
@@ -49,57 +43,22 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
                 const opts = await getInterviewFormOptions();
                 setOptions(opts);
 
-                // Inicializa as respostas do tutor
-                if (interview) {
-                    // Modo edição: preencher com respostas existentes
-                    const initialAnswers = opts.tutorQuestions.map(q => {
-                        const existingAnswer = interview.tutorAnswers.find(a => a.questionId === q.id);
-                        if (existingAnswer && q.options.length > 0) {
-                            const matchingOption = q.options.find(o => o.text === existingAnswer.answerText);
-                            return {
-                                questionId: q.id,
-                                text: '',
-                                answerOptionId: matchingOption?.id ?? null,
-                            };
-                        }
-                        return {
-                            questionId: q.id,
-                            text: existingAnswer?.answerText ?? '',
-                            answerOptionId: null,
-                        };
-                    });
-                    setAnswers(initialAnswers);
-
-                    // Inicializa as entrevistas dos animais existentes
-                    const initialAnimalInterviews = interview.animalInterviews.map(ai => ({
-                        liveAnimalId: ai.liveAnimalId,
-                        answers: opts.animalQuestions.map(q => {
-                            const existingAnswer = ai.answers.find(a => a.questionId === q.id);
-                            if (existingAnswer && q.options.length > 0) {
-                                const matchingOption = q.options.find(o => o.text === existingAnswer.answerText);
-                                return {
-                                    questionId: q.id,
-                                    text: '',
-                                    answerOptionId: matchingOption?.id ?? null,
-                                };
-                            }
-                            return {
-                                questionId: q.id,
-                                text: existingAnswer?.answerText ?? '',
-                                answerOptionId: null,
-                            };
-                        }),
-                    }));
-                    setAnimalInterviews(initialAnimalInterviews);
-                } else {
-                    // Modo criação: inicializa vazio
-                    const initialAnswers = opts.tutorQuestions.map(q => ({
+                // Inicializa as respostas (no modo edição, com as respostas existentes)
+                const initialAnswers = opts.tutorQuestions.map(q => {
+                    const existingAnswer = interview?.tutorAnswers.find(a => a.questionId === q.id);
+                    if (!existingAnswer) {
+                        return { questionId: q.id, text: '', answerOptionIds: [] };
+                    }
+                    const validOptionIds = new Set(q.options.map(o => o.id));
+                    const answerOptionIds = existingAnswer.answerOptionIds.filter(id => validOptionIds.has(id));
+                    return {
                         questionId: q.id,
-                        text: '',
-                        answerOptionId: q.options.length > 0 ? null : null,
-                    }));
-                    setAnswers(initialAnswers);
-                }
+                        // Sem opção marcada, answerText traz o texto ou a quantidade registrada
+                        text: existingAnswer.text ?? (answerOptionIds.length === 0 ? existingAnswer.answerText : ''),
+                        answerOptionIds: answerOptionIds,
+                    };
+                });
+                setAnswers(initialAnswers);
             } catch (error) {
                 console.error(error);
             }
@@ -107,48 +66,26 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
         loadOptions();
     }, []);
 
-    function updateTutorAnswer(questionId: number, field: 'text' | 'answerOptionId', value: string | number | null) {
+    function updateAnswerText(questionId: number, value: string) {
+        setAnswers(prev => prev.map(a => a.questionId === questionId ? { ...a, text: value } : a));
+    }
+
+    // Pergunta de escolha única: substitui a opção marcada
+    function selectOption(questionId: number, optionId: number | null) {
+        setAnswers(prev => prev.map(a => a.questionId === questionId
+            ? { ...a, answerOptionIds: optionId ? [optionId] : [] }
+            : a));
+    }
+
+    // Pergunta de múltipla escolha: marca ou desmarca a opção
+    function toggleOption(questionId: number, optionId: number, checked: boolean) {
         setAnswers(prev => prev.map(a => {
             if (a.questionId !== questionId) return a;
-            if (field === 'text') {
-                return { ...a, text: value as string, answerOptionId: null };
-            }
-            return { ...a, answerOptionId: value as number | null, text: '' };
+            const answerOptionIds = checked
+                ? [...a.answerOptionIds.filter(id => id !== optionId), optionId]
+                : a.answerOptionIds.filter(id => id !== optionId);
+            return { ...a, answerOptionIds };
         }));
-    }
-
-    function updateAnimalAnswer(animalIndex: number, questionId: number, field: 'text' | 'answerOptionId', value: string | number | null) {
-        setAnimalInterviews(prev => prev.map((ai, idx) => {
-            if (idx !== animalIndex) return ai;
-            return {
-                ...ai,
-                answers: ai.answers.map(a => {
-                    if (a.questionId !== questionId) return a;
-                    if (field === 'text') {
-                        return { ...a, text: value as string, answerOptionId: null };
-                    }
-                    return { ...a, answerOptionId: value as number | null, text: '' };
-                }),
-            };
-        }));
-    }
-
-
-    function getAnimalCode(animalId: number): string {
-        return options?.liveAnimals.find(a => a.id === animalId)?.code ?? `Animal #${animalId}`;
-    }
-
-    // Animais disponíveis para adicionar (modo edição: todos; modo criação: só do tutor)
-    function getAvailableAnimals() {
-        if (!options) return [];
-        const usedIds = new Set(animalInterviews.map(ai => ai.liveAnimalId));
-        if (isEditing) {
-            // Na edição, pode adicionar qualquer animal
-            return options.liveAnimals.filter(a => !usedIds.has(a.id));
-        } else {
-            // Na criação, apenas animais do tutor selecionado
-            return options.liveAnimals.filter(a => a.tutorId === selectedTutorId && !usedIds.has(a.id));
-        }
     }
 
     async function handleSubmit(e: React.FormEvent) {
@@ -172,16 +109,8 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
                 notes: note || undefined,
                 answers: answers.map(a => ({
                     questionId: a.questionId,
-                    text: a.answerOptionId ? null : (a.text || null),
-                    answerOptionId: a.answerOptionId || null,
-                })),
-                animalInterviews: animalInterviews.map(ai => ({
-                    liveAnimalId: ai.liveAnimalId,
-                    answers: ai.answers.map(a => ({
-                        questionId: a.questionId,
-                        text: a.answerOptionId ? null : (a.text || null),
-                        answerOptionId: a.answerOptionId || null,
-                    })),
+                    text: a.text.trim() || null,
+                    answerOptionIds: a.answerOptionIds,
                 })),
             };
             if (isEditing && interview) {
@@ -198,67 +127,12 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
         }
     }
 
-    // Ao mudar o tutor no modo criação, auto-popular com os animais do tutor
-    function handleTutorChange(newTutorId: number | '') {
-        setSelectedTutorId(newTutorId);
-
-        if (!isEditing && options && newTutorId) {
-            const tutorAnimals = options.liveAnimals.filter(a => a.tutorId === newTutorId);
-            const newAnimalInterviews = tutorAnimals.map(animal => ({
-                liveAnimalId: animal.id,
-                answers: options.animalQuestions.map(q => ({
-                    questionId: q.id,
-                    text: '',
-                    answerOptionId: null,
-                })),
-            }));
-            setAnimalInterviews(newAnimalInterviews);
-        } else if (!isEditing) {
-            setAnimalInterviews([]);
-        }
-    }
-
-    function handleClearTutorAnswers() {
+    function handleClearAnswers() {
         setAnswers(prev => prev.map(a => ({
             ...a,
             text: '',
-            answerOptionId: null,
+            answerOptionIds: [],
         })));
-    }
-
-
-    function handleAddAnimal(animalId: number) {
-        if (!options) return;
-        // Não adicionar se já existe
-        if (animalInterviews.some(ai => ai.liveAnimalId === animalId)) return;
-
-        const newAnimalInterview: AnimalInterviewState = {
-            liveAnimalId: animalId,
-            answers: options.animalQuestions.map(q => ({
-                questionId: q.id,
-                text: '',
-                answerOptionId: null,
-            })),
-        };
-        setAnimalInterviews(prev => [...prev, newAnimalInterview]);
-    }
-
-    function handleRemoveAnimal(animalIndex: number) {
-        setAnimalInterviews(prev => prev.filter((_, idx) => idx !== animalIndex));
-    }
-
-    function handleClearAnimalAnswers(animalIndex: number) {
-        setAnimalInterviews(prev => prev.map((ai, idx) => {
-            if (idx !== animalIndex) return ai;
-            return {
-                ...ai,
-                answers: ai.answers.map(a => ({
-                    ...a,
-                    text: '',
-                    answerOptionId: null,
-                })),
-            };
-        }));
     }
 
     if (!options) {
@@ -270,8 +144,6 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
             </ModalPortal>
         );
     }
-
-    const availableAnimals = getAvailableAnimals();
 
     return (
         <ModalPortal>
@@ -291,7 +163,7 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
                                     <label className="text-sm font-bold mb-1 text-left">Tutor</label>
                                     <select
                                         value={selectedTutorId}
-                                        onChange={(e) => handleTutorChange(e.target.value ? Number(e.target.value) : '')}
+                                        onChange={(e) => setSelectedTutorId(e.target.value ? Number(e.target.value) : '')}
                                         className="border border-border rounded p-2 bg-white h-10"
                                         required
                                     >
@@ -321,15 +193,15 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
                             </div>
                         </fieldset>
 
-                        {/* Perguntas do Tutor */}
+                        {/* Perguntas da Entrevista */}
                         <fieldset className="relative border border-border rounded p-4">
-                            <legend className="text-sm font-bold text-standard-blue px-2">Respostas sobre o Tutor</legend>
+                            <legend className="text-sm font-bold text-standard-blue px-2">Respostas da Entrevista</legend>
                             <div className="absolute top-[-24px] right-2 bg-white px-2 rounded">
                                 <button
                                     type="button"
-                                    onClick={() => handleClearTutorAnswers()}
+                                    onClick={() => handleClearAnswers()}
                                     className="text-standard-blue font-bold text-xs cursor-pointer"
-                                    title="Limpar respostas do tutor"
+                                    title="Limpar respostas"
                                 >
                                     ⭯ Limpar
                                 </button>
@@ -342,121 +214,45 @@ export function InterviewFormModal({ interview, close, refresh }: InterviewFormM
                                     return (
                                         <div key={question.id} className="flex flex-col">
                                             <label className="text-sm font-bold mb-1 text-left">{question.text}</label>
-                                            {hasOptions ? (
+                                            {hasOptions && !question.multipleChoice && (
                                                 <select
-                                                    value={answer?.answerOptionId ?? ''}
-                                                    onChange={(e) => updateTutorAnswer(question.id, 'answerOptionId', e.target.value ? Number(e.target.value) : null)}
-                                                    className="border border-border rounded p-2 bg-white h-10"
+                                                    value={answer?.answerOptionIds[0] ?? ''}
+                                                    onChange={(e) => selectOption(question.id, e.target.value ? Number(e.target.value) : null)}
+                                                    className="border border-border rounded p-2 bg-white h-10 mb-1"
                                                 >
                                                     <option value="">Selecione...</option>
                                                     {question.options.map(opt => (
                                                         <option key={opt.id} value={opt.id}>{opt.text}</option>
                                                     ))}
                                                 </select>
-                                            ) : (
-                                                <input
-                                                    type="text"
-                                                    value={answer?.text ?? ''}
-                                                    onChange={(e) => updateTutorAnswer(question.id, 'text', e.target.value)}
-                                                    className="border border-border rounded p-2 bg-white h-10"
-                                                    placeholder="Digite a resposta..."
-                                                />
                                             )}
+                                            {hasOptions && question.multipleChoice && (
+                                                <div className="flex flex-wrap gap-x-4 gap-y-1 border border-border rounded p-2 bg-white mb-1">
+                                                    {question.options.map(opt => (
+                                                        <label key={opt.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={answer?.answerOptionIds.includes(opt.id) ?? false}
+                                                                onChange={(e) => toggleOption(question.id, opt.id, e.target.checked)}
+                                                            />
+                                                            {opt.text}
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <input
+                                                type="text"
+                                                value={answer?.text ?? ''}
+                                                onChange={(e) => updateAnswerText(question.id, e.target.value)}
+                                                className="border border-border rounded p-2 bg-white h-10"
+                                                placeholder={hasOptions ? "Complemento (opcional)..." : "Digite a resposta..."}
+                                            />
                                         </div>
                                     );
                                 })}
                             </div>
                         </fieldset>
 
-                        {/* Entrevistas dos Animais */}
-                        {selectedTutorId && (
-                            <>
-                                {animalInterviews.map((ai, animalIndex) => (
-                                    <fieldset key={ai.liveAnimalId} className="border border-border rounded p-4 relative">
-                                        <legend className="text-sm font-bold text-standard-blue px-2 flex items-center gap-2">
-                                            Respostas sobre o animal {getAnimalCode(ai.liveAnimalId)}
-                                        </legend>
-                                        <div className="absolute top-[-24px] right-2 bg-white px-2 rounded">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleClearAnimalAnswers(animalIndex)}
-                                                className="text-standard-blue font-bold text-xs cursor-pointer"
-                                                title="Limpar respostas do animal"
-                                            >
-                                                ⭯ Limpar
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveAnimal(animalIndex)}
-                                                className="text-standard-red font-bold text-xs cursor-pointer ml-2"
-                                                title="Remover animal"
-                                            >
-                                                ✕ Remover
-                                            </button>
-                                        </div>
-                                        <div className="grid grid-cols-1 gap-4">
-                                            {options.animalQuestions.map(question => {
-                                                const answer = ai.answers.find(a => a.questionId === question.id);
-                                                const hasOptions = question.options.length > 0;
-
-                                                return (
-                                                    <div key={question.id} className="flex flex-col">
-                                                        <label className="text-sm font-bold mb-1 text-left">{question.text}</label>
-                                                        {hasOptions ? (
-                                                            <select
-                                                                value={answer?.answerOptionId ?? ''}
-                                                                onChange={(e) => updateAnimalAnswer(animalIndex, question.id, 'answerOptionId', e.target.value ? Number(e.target.value) : null)}
-                                                                className="border border-border rounded p-2 bg-white h-10"
-                                                            >
-                                                                <option value="">Selecione...</option>
-                                                                {question.options.map(opt => (
-                                                                    <option key={opt.id} value={opt.id}>{opt.text}</option>
-                                                                ))}
-                                                            </select>
-                                                        ) : (
-                                                            <input
-                                                                type="text"
-                                                                value={answer?.text ?? ''}
-                                                                onChange={(e) => updateAnimalAnswer(animalIndex, question.id, 'text', e.target.value)}
-                                                                className="border border-border rounded p-2 bg-white h-10"
-                                                                placeholder="Digite a resposta..."
-                                                            />
-                                                        )}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </fieldset>
-                                ))}
-
-                                {/* Adicionar Animal */}
-                                {availableAnimals.length > 0 && (
-                                    <div className="flex items-center gap-3 border border-dashed border-border rounded p-3">
-                                        <label className="text-sm font-bold text-text-main whitespace-nowrap">Adicionar Animal:</label>
-                                        <select
-                                            value=""
-                                            onChange={(e) => {
-                                                if (e.target.value) handleAddAnimal(Number(e.target.value));
-                                            }}
-                                            className="border border-border rounded p-2 bg-white h-10 flex-1"
-                                        >
-                                            <option value="">Selecione um animal para adicionar...</option>
-                                            {availableAnimals.map(a => (
-                                                <option key={a.id} value={a.id}>{a.code}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                )}
-
-                                {animalInterviews.length === 0 && availableAnimals.length === 0 && (
-                                    <p className="text-sm text-text-light-gray italic text-center">
-                                        {isEditing
-                                            ? 'Nenhum animal disponível para adicionar.'
-                                            : 'Este tutor não possui animais associados.'}
-                                    </p>
-                                )}
-                            </>
-                        )}
                         <div className="flex flex-col">
                             <label className="text-sm font-bold mb-1 text-left">Observações (Opcional)</label>
                             <textarea

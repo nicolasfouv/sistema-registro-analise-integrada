@@ -14,7 +14,6 @@ import z from 'zod';
 //   castration         castration?
 //   veterinarianVisit  veterinarianVisit[]
 //   vaccineApplication vaccineApplication[]
-//   animalInterview    animalInterview?
 //   @@map("animal_vivo")
 // }
 // Outputs
@@ -46,8 +45,7 @@ export const getAllLiveAnimalOutputSchema = z.object({
     hasCastration: z.boolean(),
     hasDeworming: z.boolean(),
     hasVeterinarianVisit: z.boolean(),
-    hasVaccineApplication: z.boolean(),
-    hasAnimalInterview: z.boolean()
+    hasVaccineApplication: z.boolean()
 });
 export const getFormOptionsAnimalOutputSchema = z.object({
     species: z.array(z.object({

@@ -37,8 +37,7 @@ export class LiveAnimalService {
                 castration: { select: { id: true } },
                 deworming: { select: { id: true } },
                 veterinarianVisit: { select: { id: true } },
-                vaccineApplication: { select: { id: true } },
-                animalInterview: { select: { id: true } }
+                vaccineApplication: { select: { id: true } }
             },
             orderBy: [{ code: 'asc' }]
         });
@@ -91,8 +90,7 @@ export class LiveAnimalService {
                     hasCastration: !!a.castration,
                     hasDeworming: !!a.deworming,
                     hasVeterinarianVisit: a.veterinarianVisit.length > 0,
-                    hasVaccineApplication: a.vaccineApplication.length > 0,
-                    hasAnimalInterview: a.animalInterview.length > 0
+                    hasVaccineApplication: a.vaccineApplication.length > 0
                 };
             })
         );
@@ -235,9 +233,6 @@ export class LiveAnimalService {
                 await tx.gpsTracking.count({
                     where: { liveAnimalId: recordId },
                 }) > 0 ||
-                (await tx.animalInterview.count({
-                    where: { liveAnimalId: recordId },
-                })) > 0 ||
                 (await tx.castration.count({
                     where: { liveAnimalId: recordId },
                 })) > 0;
