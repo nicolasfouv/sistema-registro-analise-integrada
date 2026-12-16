@@ -1,6 +1,4 @@
 -- Este script insere as perguntas e as respostas possíveis da entrevista no banco de dados.
--- Perguntas: cabeçalhos da planilha_entrevistas/Planilha1 (colunas B a DE), na ordem da planilha.
--- Respostas possíveis: script antigo seed-questions.ts, com os textos ajustados às respostas da planilha.
 -- Executar este script não afetará os dados já existentes.
 
 USE `NOME_DO_BANCO`;
