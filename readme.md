@@ -186,4 +186,4 @@ Os dados que já existiam nas planilhas do LEIMa estão sendo passados para o ba
  
 ---
  
-Desenvolvido por Nícolas Fagundes Ouverney, com contribuições de Gabrielle Oliveira, em um projeto de Iniciação à Docência da UERJ para apoio à pesquisa do LEIMa.
+Desenvolvido por Nícolas Fagundes Ouverney em um projeto de Iniciação à Docência da UERJ para apoio à pesquisa do LEIMa.
