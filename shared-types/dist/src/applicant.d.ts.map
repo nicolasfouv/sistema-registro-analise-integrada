@@ -1,1 +1,0 @@
-{"version":3,"file":"applicant.d.ts","sourceRoot":"","sources":["../../src/applicant.ts"],"names":[],"mappings":"AAAA,OAAO,CAAC,MAAM,KAAK,CAAC;AAGpB,eAAO,MAAM,0BAA0B;;;;;mBAKrC,CAAC;AAGH,eAAO,MAAM,2BAA2B;;;;;;mBAMtC,CAAC;AAGH,MAAM,MAAM,oBAAoB,GAAG,CAAC,CAAC,KAAK,CAAC,OAAO,0BAA0B,CAAC,CAAC;AAG9E,MAAM,MAAM,qBAAqB,GAAG,CAAC,CAAC,KAAK,CAAC,OAAO,2BAA2B,CAAC,CAAC"}
