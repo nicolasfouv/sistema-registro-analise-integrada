@@ -274,7 +274,7 @@ model tutorInterview {
   assigneeId      Int               @map("id_responsavel")
   tutorId         Int               @unique @map("id_tutor")
   date            DateTime          @map("data") @db.DateTime(0)
-  notes           String?           @map("observacao")
+  notes           String?           @map("observacao") @db.Text
   assignee        veterinarian      @relation(fields: [assigneeId], references: [id])
   tutor           tutor             @relation(fields: [tutorId], references: [id])
   tutorAnswer     tutorAnswer[]

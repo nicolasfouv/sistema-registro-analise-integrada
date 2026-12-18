@@ -303,7 +303,7 @@ CREATE TABLE `entrevista_tutor` (
   `id` int NOT NULL AUTO_INCREMENT,
   `id_tutor` int NOT NULL,
   `data` datetime NOT NULL,
-  `observacao` varchar(191) DEFAULT NULL,
+  `observacao` text,
   `id_responsavel` int NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `entrevista_tutor_id_tutor_key` (`id_tutor`),
