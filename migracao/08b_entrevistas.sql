@@ -3,7 +3,6 @@
 USE mig_auxiliar;
 
 -- Migração de entrevistas (planilha_entrevistas/Planilha1) para entrevista_tutor, resposta_tutor e resposta_tutor_opcao
--- Depende das etapas 1 (perguntas do 01b_questionario.sql) e 3 (tutores)
 
 -- =====================================================================================
 -- Tabelas Intermediárias

@@ -375,7 +375,7 @@ CREATE TABLE `visita_veterinaria` (
   `id_responsavel` int NOT NULL,
   `data` datetime NOT NULL,
   `foto_animal` varchar(191) DEFAULT NULL,
-  `observacao` varchar(191) DEFAULT NULL,
+  `observacao` text,
   PRIMARY KEY (`id`),
   UNIQUE KEY `visita_veterinaria_id_animal_vivo_data_key` (`id_animal_vivo`,`data`),
   CONSTRAINT `visita_veterinaria_id_animal_vivo_fkey` FOREIGN KEY (`id_animal_vivo`) REFERENCES `animal_vivo` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,

@@ -407,7 +407,7 @@ model veterinarianVisit {
   assigneeId           Int                                @map("id_responsavel")
   date                 DateTime                           @map("data") @db.DateTime(0)
   animalPicture        String?                            @map("foto_animal")
-  note                 String?                            @map("observacao")
+  note                 String?                            @map("observacao") @db.Text
   sampleAllocation     sampleAllocationVeterinarian[]
   ectoparasiteAnalysis ectoparasiteAnalysisVeterinarian[]
   stoolAnalysis        stoolAnalysis[]
