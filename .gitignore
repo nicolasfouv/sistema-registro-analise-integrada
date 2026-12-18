@@ -2,3 +2,5 @@ node_modules
 backend/dist
 .~lock.*
 .env
+migracao/planilhas
+documentacao/planilhas\ originais
