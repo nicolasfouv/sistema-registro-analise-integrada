@@ -914,7 +914,7 @@ INSERT INTO `enum_genero` (`id`, `nome`) VALUES ('2', 'Homem');
 INSERT INTO `enum_genero` (`id`, `nome`) VALUES ('3', 'Outro');
 
 -- 9) CONFERÊNCIA RÁPIDA (opcional)
--- SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'srf';
+-- SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'NOME_DO_BANCO';
 -- SELECT 'usuario' t, COUNT(*) n FROM usuario UNION ALL
 -- SELECT 'formulario', COUNT(*) FROM formulario UNION ALL
 -- SELECT 'autorizacao_grupo', COUNT(*) FROM autorizacao_grupo UNION ALL

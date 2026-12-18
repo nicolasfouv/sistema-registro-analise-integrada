@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { type GetAllNecropsyEctoparasiteAnalysisOutput } from "@sirai/shared-types";
+import { getNecropsyEctoparasiteAnalyses } from "../../../services/deadanimals/necropsyEctoparasiteAnalysisService";
+import { SideDrawer } from "../../../components/sideDrawer";
+
+interface NecropsyEctoparasiteAnalysisSideDrawerFilters {
+    necropsyId?: number;
+    deadAnimalId?: number;
+}
+
+interface NecropsyEctoparasiteAnalysisSideDrawerProps {
+    filters: NecropsyEctoparasiteAnalysisSideDrawerFilters;
+    onClose: () => void;
+}
+
+export function NecropsyEctoparasiteAnalysisSideDrawer({ filters, onClose }: NecropsyEctoparasiteAnalysisSideDrawerProps) {
+    const [results, setResults] = useState<GetAllNecropsyEctoparasiteAnalysisOutput[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [expandedId, setExpandedId] = useState<number | null>(null);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        setLoading(true);
+        getNecropsyEctoparasiteAnalyses()
+            .then(all => {
+                const filtered = all
+                    .map(e => ({
+                        ...e,
+                        necropsyDateFormatted: e.necropsyDate
+                            ? new Date(e.necropsyDate).toLocaleDateString('pt-BR')
+                            : '',
+                    }))
+                    .filter(e => {
+                        if (filters.necropsyId && e.necropsyId !== filters.necropsyId) return false;
+                        if (filters.deadAnimalId && e.deadAnimalId !== filters.deadAnimalId) return false;
+                        return true;
+                    });
+                setResults(filtered);
+            })
+            .finally(() => setLoading(false));
+    }, [filters.necropsyId, filters.deadAnimalId]);
+
+    const pageFilters: any[] = [];
+    const first = results[0];
+    if (first) {
+        if (first.necropsyDate) {
+            const date = first.necropsyDate.split('T')[0];
+            pageFilters.push({ field: 'necropsyDate', value: { type: 'date' as const, from: date, to: date } });
+        }
+        pageFilters.push({ field: 'deadAnimalCode', value: { type: 'text' as const, term: first.deadAnimalCode } });
+    }
+    const pageUrl = `/animaismortos/resultadoseanalises/analiseectoparasitos-am?filters=${encodeURIComponent(JSON.stringify(pageFilters))}`;
+
+    return (
+        <SideDrawer
+            title="Ectoparasitos"
+            onClose={onClose}
+            headerExtra={
+                <button
+                    onClick={() => navigate(pageUrl)}
+                    className="text-standard-blue text-xs font-bold uppercase cursor-pointer hover:underline mr-2"
+                    title="Abrir página completa de ectoparasitos"
+                >
+                    Abrir Página
+                </button>
+            }
+        >
+            {loading && (
+                <div className="flex items-center justify-center py-12 text-text-light-gray text-sm">
+                    Carregando ectoparasitos...
+                </div>
+            )}
+
+            {!loading && results.length === 0 && (
+                <div className="flex items-center justify-center py-12 text-text-light-gray text-sm">
+                    Nenhum ectoparasito encontrado.
+                </div>
+            )}
+
+            {!loading && results.length > 0 && (
+                <div className="flex flex-col gap-3">
+                    {results.map(result => {
+                        const isExpanded = expandedId === result.id;
+                        return (
+                            <div
+                                key={result.id}
+                                className="border border-border rounded bg-white"
+                            >
+                                {/* Cabeçalho do Registro */}
+                                <button
+                                    onClick={() => setExpandedId(isExpanded ? null : result.id)}
+                                    className="w-full flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-hover-bg transition-colors"
+                                >
+                                    <div className="flex flex-col items-start gap-0.5">
+                                        <span className="text-sm font-bold text-text-main">{result.genusName}</span>
+                                        <span className="text-xs text-text-light-gray">
+                                            {result.specieName} · {result.subSpecieName}
+                                        </span>
+                                    </div>
+                                    <span className="text-standard-blue text-xs font-bold uppercase">
+                                        {isExpanded ? 'Recolher' : 'Expandir'}
+                                    </span>
+                                </button>
+
+                                {/* Detalhes Expandidos */}
+                                {isExpanded && (
+                                    <div className="px-4 pb-4 border-t border-border bg-form-bg">
+                                        <h4 className="font-bold text-text-main text-xs uppercase my-2 border-b border-gray-600 pb-1">
+                                            Detalhes da Análise de Ectoparasitos
+                                        </h4>
+                                        <div className="gap-2 w-full text-sm grid grid-cols-2 mt-3">
+                                            <Field label="Data da Necropsia" value={result.necropsyDateFormatted || ''} />
+                                            <Field label="Código do Animal" value={result.deadAnimalCode} />
+                                            <Field label="Gênero" value={result.genusName} />
+                                            <Field label="Espécie" value={result.specieName} />
+                                            <Field label="Subespécie" value={result.subSpecieName} />
+                                            <Field label="Qtde de Machos" value={String(result.maleQuantity)} />
+                                            <Field label="Qtde de Fêmeas" value={String(result.femaleQuantity)} />
+                                            <Field label="Qtde de Ninfas" value={String(result.nymphQuantity)} />
+                                            <Field label="Qtde de Larvas" value={String(result.larvaeQuantity)} />
+                                            <Field label="Qtde de Ovos" value={String(result.eggQuantity)} />
+                                            <Field label="Observações" value={result.note || 'Nenhuma observação informada'} fullWidth />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+        </SideDrawer>
+    );
+}
+
+function Field({ label, value, fullWidth }: { label: string; value: string; fullWidth?: boolean }) {
+    return (
+        <div className={`flex flex-col ${fullWidth ? 'col-span-2' : ''}`}>
+            <label className="ml-1 font-bold text-xs text-text-main">{label}</label>
+            <input
+                type="text"
+                disabled
+                value={value}
+                className="border border-border rounded px-2 py-1 text-text-input text-sm"
+            />
+        </div>
+    );
+}

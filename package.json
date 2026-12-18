@@ -1,19 +1,19 @@
 {
-  "name": "sistema-de-rastreio-de-fauna",
+  "name": "sirai",
   "private": true,
   "scripts": {
     "dev": "concurrently \"npm run dev:types\" \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "dev:types": "npm run watch --workspace=srf-backend",
-    "dev:backend": "npm start --workspace=srf-backend",
-    "dev:frontend": "npm run dev --workspace=srf-frontend",
-    "build:shared": "npm run build --workspace=srf-shared-types",
-    "build": "npm run build:shared && npm run build --workspace=srf-backend && npm run build --workspace=srf-frontend",
+    "dev:types": "npm run watch --workspace=backend",
+    "dev:backend": "npm start --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build:shared": "npm run build --workspace=shared-types",
+    "build": "npm run build:shared && npm run build --workspace=backend && npm run build --workspace=frontend",
     "migracao:split": "node migracao/split_planilhas.mjs"
   },
   "workspaces": [
-    "srf-backend",
-    "srf-frontend",
-    "srf-shared-types"
+    "backend",
+    "frontend",
+    "shared-types"
   ],
   "dependencies": {
     "@prisma/client": "^6.4.1",

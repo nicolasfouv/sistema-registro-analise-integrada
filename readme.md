@@ -144,7 +144,7 @@ npm i
 <h5>3. Gerar o Prisma Client</h5>
 <p>Na pasta de <strong>back-end</strong>, execute:</p>
 <pre>
-cd srf-backend
+cd backend
 npx prisma generate
 cd ..
 </pre>
