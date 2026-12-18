@@ -1,41 +1,40 @@
-<h1>REPOSITÓRIO CENTRAL</h1>
-<p>
-  O Repositório Central do Sistema de Registro e Análise Integrada, ou apenas SiRAI, é um ambiente estruturado para conter todas as camadas da aplicação, reunindo todas as informações pertinentes do sistema.
-</p>
-<h2>Objetivo do SiRAI</h2>
-<p>
-  O sistema visa estruturar e consolidar meios para que pesquisadores armazenem e visualizem dados do monitoramento de animais domésticos e selvagens. Um dos focos é analisar a movimentação de animais cadastrados via GPS e observar sua relação com doenças contraídas e organizar dados veterinários feitos em visitas com profissionais da área.
-</p>
-<p>
-  Além disso, o sistema gerencia dados de animais envolvidos em atropelamentos e registra informações detalhadas da necrópsia realizada, bem como as amostras coletadas e análises feitas sobre estas amostras.
-</p>
-<p>
-  Por fim, outro objetivo é implementar ferramentas de dashboard e análise integrada.
-</p>
-<h2>Desenvolvimento do SiRAI</h2>
-<p>
-  O SiRAI é um projeto web fullstack e utiliza as seguintes tecnologias:
-  <ul>
-    <li><a href='https://www.typescriptlang.org/'>Typescript</a></li>
-    <li><a href='https://react.dev/'>React</a></li>
-    <li><a href='https://tailwindcss.com/'>Tailwindcss</a></li>
-    <li><a href='https://axios-http.com/ptbr/'>Axios</a></li>
-    <li><a href='https://zod.dev/'>Zod</a></li>
-    <li><a href='https://www.prisma.io/'>Prisma</a></li>
-    <li><a href='https://expressjs.com/'>Express</a></li>
-    <li><a href='https://www.mysql.com/'>MySQL</a></li>
-  </ul>
-</p>
+# SiRAI - Sistema de Registro e Análise Integrada
 
-<h2>Visão Geral do Sistema</h2>
-<p>
-  As telas a seguir ilustram os principais fluxos do SiRAI, desde o acesso controlado até o registro e consulta de dados veterinários.
-</p>
+[Objetivo](#objetivo) | [Tecnologias](#tecnologias) | [Visão geral do sistema](#visão-geral-do-sistema) | [Rodando localmente](#rodando-localmente) | [Migração](#migração-das-planilhas)
 
-<h3>Controle de Acesso</h3>
-<p>
-  O sistema adota um modelo de acesso por solicitação. Novos pesquisadores preenchem o formulário de <strong>Solicitação de Acesso</strong> (nome, e-mail, senha e justificativa opcional) e aguardam a aprovação de um administrador. Após a aprovação, o acesso é liberado pela tela de <strong>Login</strong>, que também oferece a opção de recuperação de senha. Esse fluxo garante que apenas usuários autorizados possam visualizar ou manipular os dados do projeto.
-</p>
+---
+ 
+Repositório central do SiRAI, sistema web feito para o LEIMa (UNESP) guardar e consultar os dados do monitoramento de animais domésticos e silvestres. Aqui estão o backend, o frontend, os tipos compartilhados entre os dois e os scripts do banco de dados.
+ 
+## Objetivo
+ 
+O sistema visa estruturar e consolidar meios para que pesquisadores armazenem e visualizem dados do monitoramento de animais domésticos e selvagens. Antes, esses dados ficavam em várias planilhas, uma para cada tipo de coleta.
+ 
+Do lado dos animais vivos, o SiRAI registra tutores e entrevistas, visitas veterinárias, exame físico, vacinas, castrações, vermifugações, amostras e os resultados das análises feitas sobre elas. Um dos focos é analisar a movimentação dos animais monitorados via GPS e observar sua relação com as doenças contraídas.
+ 
+O sistema também gerencia os dados de animais atropelados: a necropsia, as amostras coletadas e as análises feitas sobre essas amostras.
+ 
+Ainda falta implementar as ferramentas de dashboard e análise integrada, que são o próximo objetivo do projeto.
+
+## Tecnologias
+ 
+- [TypeScript](https://www.typescriptlang.org/)
+- [React](https://react.dev/) com [Vite](https://vite.dev/) e [Tailwind CSS](https://tailwindcss.com/)
+- [Axios](https://axios-http.com/ptbr/)
+- [Zod](https://zod.dev/)
+- [Express](https://expressjs.com/)
+- [Prisma](https://www.prisma.io/)
+- [MySQL](https://www.mysql.com/)
+- JWT para autenticação e Nodemailer para os e-mails de recuperação de senha
+ 
+O backend fica hospedado no Render e o frontend na Vercel.
+ 
+## Visão geral do sistema
+ 
+### Controle de acesso
+ 
+O acesso é feito por solicitação. O pesquisador preenche o formulário de Solicitação de Acesso (nome, e-mail, senha e uma justificativa opcional) e espera um administrador aprovar. Depois disso ele entra pela tela de Login, onde também dá para recuperar a senha por e-mail.
+ 
 <table>
   <tr>
     <td align="center"><strong>Solicitação de Acesso</strong></td>
@@ -46,137 +45,145 @@
     <td><img src="https://github.com/user-attachments/assets/5992756c-be66-488c-80e2-a36330742e59" alt="Tela de Login" width="480"/></td>
   </tr>
 </table>
-
-<h3>Formulários</h3>
-<p>
-   Os formulários são acessados pelo menu lateral e sua visualização depende do nível de acesso do usuário para determinado formulário. A partir do registro expandido, é possível visualizar e navegar diretamente entre os sub-registros associados, facilitando a navegação e a composição de registros.
-</p>
-
+ 
+### Formulários
+ 
+São 22 formulários, acessados pelo menu lateral. O que o usuário consegue ver ou fazer em cada um depende do nível de acesso que ele tem naquele formulário. Abrindo um registro, dá para ver e navegar pelos sub-registros ligados a ele.
+ 
 <table>
   <tr>
-    <td align="center"><strong>Formulário com Acesso Bloqueado</strong></td>
-    <td align="center"><strong>Visualização Padrão</strong></td>
+    <td align="center"><strong>Formulário bloqueado</strong></td>
+    <td align="center"><strong>Visualização padrão</strong></td>
     <td align="center"><strong>Sidedrawer</strong></td>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/d6e654f6-1fdf-45d4-8add-82a456a0d66d" alt="Formulário com Acesso Bloqueado" width="320"></td>
+    <td><img src="https://github.com/user-attachments/assets/d6e654f6-1fdf-45d4-8add-82a456a0d66d" alt="Formulário com acesso bloqueado" width="320"/></td>
     <td><img src="https://github.com/user-attachments/assets/d40f4a86-0a66-482d-95aa-0846c262b316" alt="Visualização padrão" width="320"/></td>
-    <td><img src="https://github.com/user-attachments/assets/bd1b8fa1-f1cc-4af3-bc14-482f9ba65e4e" alt="Visualização padrão" width="320"/></td>
+    <td><img src="https://github.com/user-attachments/assets/bd1b8fa1-f1cc-4af3-bc14-482f9ba65e4e" alt="Sidedrawer" width="320"/></td>
   </tr>
 </table>
-
-<p>
-  A tela de <strong>Filtros</strong> permite refinar a listagem de registros, combinando múltiplos critérios de busca de forma intuitiva.
-</p>
-
+ 
+A listagem tem uma tela de filtros que permite combinar vários critérios de busca.
+ 
 <table>
   <tr>
-    <td align="center"><strong>Filtros Avançados</strong></td>
-    <td align="center"><strong>Novo Registro</strong></td>
+    <td align="center"><strong>Filtros</strong></td>
+    <td align="center"><strong>Novo registro</strong></td>
   </tr>
   <tr>
     <td><img src="https://github.com/user-attachments/assets/919645d8-553f-4e52-badf-e9d39917b2e8" alt="Filtros" width="480"/></td>
-    <td><img src="https://github.com/user-attachments/assets/f7bd5592-2ac6-41c8-b6a0-07176262f478" alt="Novo Registro" width="480"/></td>
+    <td><img src="https://github.com/user-attachments/assets/f7bd5592-2ac6-41c8-b6a0-07176262f478" alt="Novo registro" width="480"/></td>
   </tr>
 </table>
-
-<h3>Gerenciamento de Permissões</h3>
-<p>
-  Acessível pelo link <strong>Gerenciar Permissões</strong> no rodapé do menu lateral, este módulo é exclusivo para administradores. Na aba <strong>Usuários</strong>, é exibida a lista de todos os usuários do sistema com nome, e-mail e nível de papel (Admin, Super Admin ou comum), além de ações de visualizar, editar e remover cada conta. A aba <strong>Solicitações</strong> centraliza os pedidos de acesso pendentes, permitindo aprová-los ou rejeitá-los.
-</p>
-<p>
-  Ao editar um usuário, o modal de <strong>Edição de Permissões</strong> apresenta um controle granular por recurso do sistema. Para cada entidade — como <em>Animal</em>, <em>Amostra</em>, <em>Necrópsia</em>, <em>Análises</em>, entre outras — é possível definir individualmente o nível de acesso: <strong>Ler</strong>, <strong>Editar</strong>, <strong>Editar sem Restrições</strong> ou simplesmente nenhuma permissão. O grupo de permissões do usuário também pode ser alterado diretamente nessa tela, agilizando a configuração de perfis padronizados.
-</p>
-
+ 
+### Permissões
+ 
+Só administradores acessam essa parte, pelo link Gerenciar Permissões no rodapé do menu lateral. A aba Usuários lista as contas com nome, e-mail e papel (Super Admin, Admin ou comum). A aba Solicitações mostra os pedidos de acesso pendentes para aprovar ou rejeitar.
+ 
+Ao editar um usuário, o administrador escolhe o nível de acesso dele em cada formulário: Ler, Editar, Editar sem restrições ou nenhum. Quem tem "Editar" só consegue alterar os registros que ele mesmo criou. O usuário também pode ser colocado em um grupo de permissões, o que evita configurar tudo do zero para cada pessoa.
+ 
+Toda criação, edição ou exclusão fica registrada no banco com o usuário que fez a alteração e os dados de antes e depois.
+ 
 <table>
   <tr>
-    <td align="center"><strong>Listagem de Usuários</strong></td>
-    <td align="center"><strong>Editor de Permissões</strong></td>
+    <td align="center"><strong>Usuários</strong></td>
+    <td align="center"><strong>Editor de permissões</strong></td>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/2884d2b1-2ffe-4aa4-b4ed-04aaf4a32254" alt="Listagem de Usuários e Permissões" width="480"/></td>
-    <td><img src="https://github.com/user-attachments/assets/a478e810-ad90-4a16-9cfb-1c176a5f75a8" alt="Modal de Edição de Permissões" width="480"/></td>
+    <td><img src="https://github.com/user-attachments/assets/2884d2b1-2ffe-4aa4-b4ed-04aaf4a32254" alt="Listagem de usuários" width="480"/></td>
+    <td><img src="https://github.com/user-attachments/assets/a478e810-ad90-4a16-9cfb-1c176a5f75a8" alt="Editor de permissões" width="480"/></td>
   </tr>
 </table>
-
-<h2>Copiando o SiRAI</h2>
-<p>
-  A estrutura do sistema pode ser utilizada, mas é necessário configurar o ambiente de desenvolvimento para que o site funcione corretamente.
-</p>
-<h3>.env</h3>
-<p>
-  Você vai precisar de um .env para o repositório funcionar localmente. Crie <strong>.env's</strong> tanto na pasta de <strong>front-end</strong> quanto na de <strong>back-end</strong> e siga os exemplos:
-</p>
-<h5>Front-end</h5>
-<pre>
-VITE_API_URL=http://localhost:3333
-</pre>
-<h5>Back-end</h5>
-<pre>
-DATABASE_URL="mysql://[user]:[senha]@localhost:3306/[banco_de_dados]?schema=public"
-DATABASE_USER="[user]"
-DATABASE_PASSWORD="[senha]"
-DATABASE_NAME="[banco_de_dados]"
-DATABASE_HOST="localhost"
-DATABASE_PORT=3306
-<br/>
-PORT=3333
-JWT_SECRET="[string_aleatória]"
-<br/>
-EMAIL_HOST="[email do provedor SMTP]"
-EMAIL_PORT=[porta do provedor]
-SENDER_NAME='no-reply'
-SENDER_EMAIL='[email de envio]'
-SENDER_PASSWORD='[senha do email de envio]'
-</pre>
-
-<h3>Instalação</h3>
-<h5>1. Instalar Dependências</h5>
-<p>Na pasta raiz do projeto, execute:</p>
-<pre>
+ 
+## Rodando localmente
+ 
+Você vai precisar do Node 22 e de um MySQL ou MariaDB.
+ 
+### 1. Instalar as dependências
+ 
+Na raiz do projeto:
+ 
+```
 npm i
-</pre>
-<p>O projeto utiliza <strong>npm workspaces</strong>, então esse único comando instala as dependências do front-end, back-end e shared-types.</p>
-
-<h5>2. Banco de Dados</h5>
-<p>Crie um banco de dados MySQL/MariaDB e importe os dados básicos utilizando o arquivo <a href='https://github.com/nicolasfouv/sistema-resgistro-analise-integrada/blob/main/tables-and-data.sql'>tables-and-data.sql</a>.</p>
-
-<h5>3. Gerar o Prisma Client</h5>
-<p>Na pasta de <strong>back-end</strong>, execute:</p>
-<pre>
+```
+ 
+Esse comando já instala as dependências do backend, do frontend e do shared-types.
+ 
+### 2. Banco de dados
+ 
+Os scripts ficam em `migracao/`. Troque `NOME_DO_BANCO` pelo nome do seu banco em cada um e rode nesta ordem:
+ 
+1. `00a_banco_de_dados.sql` (tabelas, formulários, papéis, grupos e usuários de exemplo)
+2. `01a_cadastros_basicos.sql`
+3. `01b_questionario.sql`
+4. `02_registros_auxiliares.sql`
+ 
+Cuidado: o `00a` apaga o banco se ele já existir.
+ 
+### 3. .env
+ 
+Crie um `.env` na pasta `backend` e outro na pasta `frontend`.
+ 
+`backend/.env`
+ 
+```
+DATABASE_URL="mysql://[usuario]:[senha]@localhost:3306/[nome_do_banco]"
+PORT=3333
+JWT_SECRET="[string_aleatoria]"
+FRONTEND_URL="http://localhost:5173"
+ 
+# Sistema de recuperação de senha (opcional)
+EMAIL_HOST="[host do provedor SMTP]"
+EMAIL_PORT=[porta do provedor]
+SENDER_NAME="no-reply"
+SENDER_EMAIL="[email de envio]"
+SENDER_PASSWORD="[senha do email de envio]"
+```
+ 
+`frontend/.env`
+ 
+```
+VITE_API_URL=http://localhost:3333
+```
+ 
+### 4. Prisma Client
+ 
+```
 cd backend
 npx prisma generate
 cd ..
-</pre>
-
-<h5>4. Rodar o Projeto</h5>
-<pre>
+```
+ 
+### 5. Rodar
+ 
+```
 npm run dev
-</pre>
-<p>
-  Desta forma, o sistema estará pronto para ser utilizado localmente.
-</p>
-<h3>Utilizando o Sistema</h3>
-<p>
-  Há usuários pré-cadastrados para que você possa experimentar diferentes visões do sistema rapidamente:
-  <ul>
-    <li>
-      Visão como um administrador do sistema:<br/>
-        E-mail: admin@exemplo.com<br/>
-        Senha: ***
-    </li>
-    <li>
-      Visão como um usuário comum do sistema:<br/>
-        E-mail: comum@exemplo.com<br/>
-        Senha: ***
-    </li>
-  </ul>
-</p>
-
-
-<footer>
-  <hr>
-  <p align="center">
-    <em>Sistema desenvolvido para apoio à pesquisa do LEIMa.</em>
-  </p>
-</footer>
+```
+ 
+O frontend abre em http://localhost:5173 e a API responde em http://localhost:3333.
+ 
+### Usuários de exemplo
+ 
+O `00a` já cria três usuários para testar as diferentes visões do sistema:
+ 
+- Super Admin: superadmin@exemplo.com
+- Admin: admin@exemplo.com
+- Comum: comum@exemplo.com
+ 
+As senhas não estão aqui. Para usar uma conta, gere o hash de uma senha sua e atualize no banco:
+ 
+```
+node -e "console.log(require('bcryptjs').hashSync('sua-senha', 10))"
+```
+ 
+```sql
+UPDATE usuario SET senha = '[hash gerado]' WHERE email = 'admin@exemplo.com';
+```
+ 
+## Migração das planilhas
+ 
+Os dados que já existiam nas planilhas do LEIMa estão sendo passados para o banco aos poucos, uma etapa por vez (tutores, animais vivos, animais fora da amostragem, vacinas, castrações e entrevistas). Cada etapa tem um script `a`, que lista o que precisa ser conferido com a equipe da pesquisa, e um script `b`, que faz a inserção. Para separar as abas das planilhas em CSVs existe o `npm run migracao:split`. O passo a passo de cada etapa está no `plano de migracao.docx`.
+ 
+---
+ 
+Desenvolvido por Nícolas Fagundes Ouverney, com contribuições de Gabrielle Oliveira, em um projeto de Iniciação à Docência da UERJ para apoio à pesquisa do LEIMa.
