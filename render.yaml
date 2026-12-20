@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: srf-backend
+    name: backend
     env: node
     buildCommand: npm install && npm run build --workspace=shared-types && npm run build --workspace=backend
     startCommand: npm run start:prod --workspace=backend
