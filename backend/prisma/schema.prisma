@@ -222,7 +222,7 @@ model gpsTracking {
   trackingDeviceId            Int              @map("id_dispositivo_rastreio")
   startDate                   DateTime         @map("data_inicio") @db.DateTime(0)
   endDate                     DateTime?        @map("data_fim") @db.DateTime(0)
-  note                        String?          @map("observacao")
+  note                        String?          @map("observacao") @db.Text
   monitoredDays               Int              @map("dias_monitorados")
   locationPoints              Int              @map("pontos_localizacao")
   livingArea                  Float            @map("area_vida")
@@ -365,7 +365,7 @@ model castration {
   veterinarianVisitId Int?               @unique @map("id_visita_veterinaria")
   assigneeId          Int?               @map("id_responsavel")
   date                DateTime           @map("data") @db.DateTime(0)
-  note                String?            @map("observacao")
+  note                String?            @map("observacao") @db.Text
   liveAnimal          liveAnimal         @relation(fields: [liveAnimalId], references: [id])
   veterinarianVisit   veterinarianVisit? @relation(fields: [veterinarianVisitId], references: [id])
   assignee            veterinarian?      @relation(fields: [assigneeId], references: [id])
@@ -382,7 +382,7 @@ model deworming {
   startDate           DateTime           @map("data_inicio") @db.DateTime(0)
   endDate             DateTime?          @map("data_fim") @db.DateTime(0)
   medicationId        Int                @map("id_medicamento")
-  note                String?            @map("observacao")
+  note                String?            @map("observacao") @db.Text
   liveAnimal          liveAnimal         @relation(fields: [liveAnimalId], references: [id])
   assignee            veterinarian       @relation(fields: [assigneeId], references: [id])
   veterinarianVisit   veterinarianVisit? @relation(fields: [veterinarianVisitId], references: [id])
@@ -559,7 +559,7 @@ model stoolAnalysis {
   assigneeId             Int                  @map("id_responsavel")
   weight                 Float                @map("peso")
   processingTechnologyId Int                  @map("id_tecnologia_processamento")
-  note                   String?              @map("observacao")
+  note                   String?              @map("observacao") @db.Text
   processingTechnology   processingTechnology @relation(fields: [processingTechnologyId], references: [id])
   veterinarianVisit      veterinarianVisit    @relation(fields: [veterinarianVisitId], references: [id])
   assignee               veterinarian         @relation(fields: [assigneeId], references: [id])
@@ -585,7 +585,7 @@ model eggCystAnalysis {
   assigneeId      Int           @map("id_responsavel")
   eggCystSpecieId Int           @map("id_especie_ovo_cisto")
   quantity        Int           @map("quantidade")
-  note            String?       @map("observacao")
+  note            String?       @map("observacao") @db.Text
   stoolAnalysis   stoolAnalysis @relation(fields: [stoolAnalysisId], references: [id])
   eggCystSpecie   eggCystSpecie @relation(fields: [eggCystSpecieId], references: [id])
   assignee        veterinarian  @relation(fields: [assigneeId], references: [id])
@@ -610,7 +610,7 @@ model molecularAnalysis {
   stoolAnalysisId Int           @map("id_analise_fezes")
   assigneeId      Int           @map("id_responsavel")
   eggCystSpecieId Int           @map("id_especie_ovo_cisto")
-  note            String?       @map("observacao")
+  note            String?       @map("observacao") @db.Text
   stoolAnalysis   stoolAnalysis @relation(fields: [stoolAnalysisId], references: [id])
   eggCystSpecie   eggCystSpecie @relation(fields: [eggCystSpecieId], references: [id])
   assignee        veterinarian  @relation(fields: [assigneeId], references: [id])
@@ -634,9 +634,9 @@ model physicalExam {
   hydrationId         Int                              @map("id_hidratacao")
   weight              Float                            @map("peso")
   score               Int                              @map("score")
-  bloodCollectionNote String?                          @map("observacao_coleta_sangue")
-  physicalExamNote    String?                          @map("observacao_exame_fisico")
-  generalNote         String?                          @map("observacao_geral")
+  bloodCollectionNote String?                          @map("observacao_coleta_sangue") @db.Text
+  physicalExamNote    String?                          @map("observacao_exame_fisico") @db.Text
+  generalNote         String?                          @map("observacao_geral") @db.Text
   generalCondition    enumPhysicalExamGeneralCondition @relation(fields: [generalConditionId], references: [id])
   hydration           enumHydration                    @relation(fields: [hydrationId], references: [id])
   mucous              enumMucous                       @relation(fields: [mucousId], references: [id])
@@ -717,7 +717,7 @@ model ectoparasiteAnalysisVeterinarian {
   nymphQuantity           Int                @map("quantidade_ninfas")
   larvaeQuantity          Int                @map("quantidade_larvas")
   eggQuantity             Int                @map("quantidade_ovos")
-  note                    String?            @map("observacao")
+  note                    String?            @map("observacao") @db.Text
   ectoparasiteSpecie      ectoparasiteSpecie @relation("specie", fields: [ectoparasiteSpecieId], references: [id])
   ectoparasiteGenus       ectoparasiteGenus  @relation(fields: [ectoparasiteGenusId], references: [id])
   ectoparasiteSubSpecie   ectoparasiteSpecie @relation("subspecie", fields: [ectoparasiteSubSpecieId], references: [id])
@@ -776,7 +776,7 @@ model examResult {
   alkalinePhosphatase      Float                  @map("fosfatase_alcalina")
   totalProtein             Float                  @map("proteina_total")
   urea                     Float                  @map("ureia")
-  note                     String?                @map("observacao")
+  note                     String?                @map("observacao") @db.Text
   veterinarianVisit        veterinarianVisit      @relation(fields: [veterinarianVisitId], references: [id])
   interpretation           enumExamInterpretation @relation(fields: [interpretationId], references: [id])
   assignee                 veterinarian           @relation(fields: [assigneeId], references: [id])
@@ -850,7 +850,7 @@ model sampleAllocationVeterinarian {
   storageId              Int                                    @map("id_armazenamento")
   statusId               Int                                    @map("id_status")
   imageLink              String?                                @map("link_imagem")
-  note                   String?                                @map("observacao")
+  note                   String?                                @map("observacao") @db.Text
   quantity               Int                                    @map("quantidade")
   storage                storage                                @relation(fields: [storageId], references: [id])
   status                 enumVeterinarianSampleAllocationStatus @relation(fields: [statusId], references: [id])
@@ -873,7 +873,7 @@ model sendSampleVeterinarian {
   statusId                       Int                                    @map("id_status")
   quantity                       Int                                    @map("quantidade")
   sendDate                       DateTime                               @map("data_envio") @db.DateTime(0)
-  note                           String?                                @map("observacao")
+  note                           String?                                @map("observacao") @db.Text
   sampleAllocationVeterinarian   sampleAllocationVeterinarian           @relation(fields: [sampleAllocationVeterinarianId], references: [id])
   status                         enumVeterinarianSampleAllocationStatus @relation(fields: [statusId], references: [id])
 
@@ -946,7 +946,7 @@ model deadAnimal {
   collectionLongitude     Float                 @map("longitude_coleta")
   collectionLatitude      Float                 @map("latitude_coleta")
   imageLink               String?               @map("link_imagem")
-  note                    String?               @map("observacao")
+  note                    String?               @map("observacao") @db.Text
   specie                  specie                @relation(fields: [specieId], references: [id])
   deadAnimalGroup         deadAnimalGroup       @relation(fields: [deadAnimalGroupId], references: [id])
   deadAnimalOrigin        enumDeadAnimalOrigin  @relation(fields: [deadAnimalOriginId], references: [id])
@@ -1005,7 +1005,7 @@ model necropsy {
   reproductiveConditionId      Int                            @map("id_condicao_reprodutiva")
   weight                       Float                          @map("peso")
   ageId                        Int                            @map("id_faixa_etaria")
-  note                         String?                        @map("observacao")
+  note                         String?                        @map("observacao") @db.Text
   identifiedGenderId           Int                            @map("id_genero_identificado")
   sampleAllocationNecropsy     sampleAllocationNecropsy[]
   ectoparasiteAnalysisNecropsy ectoparasiteAnalysisNecropsy[]
@@ -1085,7 +1085,7 @@ model helminthAnalysis {
   maleQuantity      Int                 @map("quantidade_machos")
   femaleQuantity    Int                 @map("quantidade_femeas")
   totalQuantity     Int                 @map("quantidade_total")
-  note              String?             @map("observacao")
+  note              String?             @map("observacao") @db.Text
   assignee          veterinarian        @relation(fields: [assigneeId], references: [id])
   helminthSpecie    helminthSpecie      @relation(fields: [helminthSpecieId], references: [id])
   necropsy          necropsy            @relation(fields: [necropsyId], references: [id])
@@ -1136,7 +1136,7 @@ model ectoparasiteAnalysisNecropsy {
   nymphQuantity           Int                @map("quantidade_ninfas")
   larvaeQuantity          Int                @map("quantidade_larvas")
   eggQuantity             Int                @map("quantidade_ovos")
-  note                    String?            @map("observacao")
+  note                    String?            @map("observacao") @db.Text
   ectoparasiteSpecie      ectoparasiteSpecie @relation("specie", fields: [ectoparasiteSpecieId], references: [id])
   ectoparasiteGenus       ectoparasiteGenus  @relation(fields: [ectoparasiteGenusId], references: [id])
   necropsy                necropsy           @relation(fields: [necropsyId], references: [id])
@@ -1158,7 +1158,7 @@ model sampleAllocationNecropsy {
   storageId          Int                                @map("id_armazenamento")
   statusId           Int                                @map("id_status")
   imageLink          String?                            @map("link_imagem")
-  note               String?                            @map("observacao")
+  note               String?                            @map("observacao") @db.Text
   quantity           Int                                @map("quantidade")
   storage            storage                            @relation(fields: [storageId], references: [id])
   necropsy           necropsy                           @relation(fields: [necropsyId], references: [id])
@@ -1180,7 +1180,7 @@ model sendSampleNecropsy {
   statusId                   Int                                @map("id_status")
   quantity                   Int                                @map("quantidade")
   sendDate                   DateTime                           @map("data_envio") @db.DateTime(0)
-  note                       String?                            @map("observacao")
+  note                       String?                            @map("observacao") @db.Text
   sampleAllocationNecropsy   sampleAllocationNecropsy           @relation(fields: [sampleAllocationNecropsyId], references: [id])
   destination                destinationSampleNecropsy          @relation(fields: [destinationId], references: [id])
   status                     enumNecropsySampleAllocationStatus @relation(fields: [statusId], references: [id])
