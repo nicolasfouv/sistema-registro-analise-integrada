@@ -20,7 +20,7 @@ FROM (
 	SELECT
 		row_number() OVER () AS linha,
 		nullif(trim(e.ID_Animal), '') AS ID_Animal,
-		lower(replace(e.ID_Animal, ' ', '')) AS chave,
+		trim(LEADING '0' FROM regexp_replace(lower(e.ID_Animal), '[ _]', '')) AS chave,
 		nullif(trim(e.Nome_Animal), '') AS Nome_Animal,
 		trim(e.`Castração`) AS Texto,
 		regexp_substr(e.`Castração`, '[0-9]{2}/[0-9]{2}/[0-9]{4}') AS Data_Texto
@@ -50,12 +50,12 @@ SET @registros_esperados = (
 	SELECT count(*) FROM aux_castracao_animal a
 	WHERE EXISTS (
 		SELECT 1 FROM NOME_DO_BANCO.animal_vivo av
-		WHERE lower(replace(av.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+		WHERE trim(LEADING '0' FROM regexp_replace(lower(av.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 	)
 	AND NOT EXISTS (
 		SELECT 1 FROM NOME_DO_BANCO.castracao x
 		INNER JOIN NOME_DO_BANCO.animal_vivo b ON b.id = x.id_animal_vivo
-		WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+		WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 	)
 );
 
@@ -72,7 +72,7 @@ SELECT
 	a.Texto
 FROM aux_castracao_animal a
 INNER JOIN NOME_DO_BANCO.animal_vivo b
-	ON lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+	ON trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 -- Animal que já possui castração não recebe outra
 WHERE NOT EXISTS (
 	SELECT 1 FROM NOME_DO_BANCO.castracao x

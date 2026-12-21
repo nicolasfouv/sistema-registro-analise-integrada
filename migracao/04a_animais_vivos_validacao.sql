@@ -14,7 +14,7 @@ UNION ALL
 SELECT 2, row_number() OVER (), v.ID_Animal, v.Nome_Animal, NULL, v.Sexo, NULL
 FROM `dados_registro_digital_de_anamnese-Vacinas` v;
 
--- Uma linha por animal (ID_Animal sem espaços e em minúsculas = chave).
+-- Uma linha por animal (ID_Animal em minúsculas, sem espaços, "_" e zeros do início = chave).
 -- Exame físico (prioridade 1) é a fonte primária; Vacinas (prioridade 2) só é usada quando o animal não consta em Exame físico
 DROP TABLE IF EXISTS aux_animal_vivo;
 CREATE TABLE aux_animal_vivo AS
@@ -23,37 +23,37 @@ SELECT
 	CASE k.prioridade WHEN 1 THEN 'Exame físico' ELSE 'Vacinas' END AS origem,
     -- ID do animal como está na planilha com maior prioridade (menor valor)
 	(SELECT trim(o.ID_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.ID_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS ID_Animal,
 	-- Nome do animal como está na planilha com maior prioridade (menor valor)
 	(SELECT trim(o.Nome_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Nome_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Nome_Animal,
 	-- Nome do tutor como está na planilha com maior prioridade (menor valor)
 	(SELECT trim(o.Tutor) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Tutor), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Tutor,
 	-- Sexo do animal como está na planilha com maior prioridade (menor valor)
 	(SELECT trim(o.Sexo) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Sexo), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Sexo,
 	-- Idade do animal como está na planilha com maior prioridade (menor valor)
 	(SELECT trim(o.Idade) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Idade), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Idade,
 	-- Nome do animal como aparece em vacinas
 	(SELECT trim(o.Nome_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = 2 AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = 2 AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Nome_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Nome_Vacinas,
 	-- Sexo do animal como aparece em vacinas
 	(SELECT trim(o.Sexo) FROM aux_origem_animal o
-		WHERE o.prioridade = 2 AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = 2 AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Sexo), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Sexo_Vacinas
 FROM (
-	SELECT lower(replace(o.ID_Animal, ' ', '')) AS chave, min(o.prioridade) AS prioridade
+	SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) AS chave, min(o.prioridade) AS prioridade
 	FROM aux_origem_animal o
 	WHERE nullif(trim(o.ID_Animal), '') IS NOT NULL
-	GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+	GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 ) k;
 
 -- 1) Exame físico: linhas sem ID_Animal
@@ -90,34 +90,34 @@ AND (
 );
 
 -- 4) Exame físico: animais com mais de um valor preenchido para o mesmo campo
-SELECT lower(replace(o.ID_Animal, ' ', '')) AS ID_Normalizado, 'ID_Animal' AS Campo, group_concat(DISTINCT trim(o.ID_Animal) SEPARATOR ' | ') AS Valores
+SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) AS ID_Normalizado, 'ID_Animal' AS Campo, group_concat(DISTINCT trim(o.ID_Animal) SEPARATOR ' | ') AS Valores
 FROM aux_origem_animal o
 WHERE o.prioridade = 1 AND nullif(trim(o.ID_Animal), '') IS NOT NULL
-GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 HAVING count(DISTINCT trim(o.ID_Animal)) > 1
 UNION ALL
-SELECT lower(replace(o.ID_Animal, ' ', '')), 'Nome_Animal', group_concat(DISTINCT trim(o.Nome_Animal) SEPARATOR ' | ')
+SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')), 'Nome_Animal', group_concat(DISTINCT trim(o.Nome_Animal) SEPARATOR ' | ')
 FROM aux_origem_animal o
 WHERE o.prioridade = 1 AND nullif(trim(o.ID_Animal), '') IS NOT NULL AND nullif(trim(o.Nome_Animal), '') IS NOT NULL
-GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 HAVING count(DISTINCT trim(o.Nome_Animal)) > 1
 UNION ALL
-SELECT lower(replace(o.ID_Animal, ' ', '')), 'Tutor', group_concat(DISTINCT trim(o.Tutor) SEPARATOR ' | ')
+SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')), 'Tutor', group_concat(DISTINCT trim(o.Tutor) SEPARATOR ' | ')
 FROM aux_origem_animal o
 WHERE o.prioridade = 1 AND nullif(trim(o.ID_Animal), '') IS NOT NULL AND nullif(trim(o.Tutor), '') IS NOT NULL
-GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 HAVING count(DISTINCT trim(o.Tutor)) > 1
 UNION ALL
-SELECT lower(replace(o.ID_Animal, ' ', '')), 'Sexo', group_concat(DISTINCT trim(o.Sexo) SEPARATOR ' | ')
+SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')), 'Sexo', group_concat(DISTINCT trim(o.Sexo) SEPARATOR ' | ')
 FROM aux_origem_animal o
 WHERE o.prioridade = 1 AND nullif(trim(o.ID_Animal), '') IS NOT NULL AND nullif(trim(o.Sexo), '') IS NOT NULL
-GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 HAVING count(DISTINCT trim(o.Sexo)) > 1
 UNION ALL
-SELECT lower(replace(o.ID_Animal, ' ', '')), 'Idade', group_concat(DISTINCT trim(o.Idade) SEPARATOR ' | ')
+SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')), 'Idade', group_concat(DISTINCT trim(o.Idade) SEPARATOR ' | ')
 FROM aux_origem_animal o
 WHERE o.prioridade = 1 AND nullif(trim(o.ID_Animal), '') IS NOT NULL AND nullif(trim(o.Idade), '') IS NOT NULL
-GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 HAVING count(DISTINCT trim(o.Idade)) > 1;
 
 -- 5) Animais com o mesmo ID_Animal em Exame físico e Vacinas e nome ou sexo diferentes
@@ -161,7 +161,7 @@ AND trim(a.Idade) NOT REGEXP '^[0-9]{1,3}([.,][0-9]+)?$';
 SELECT a.ID_Animal, a.Nome_Animal, a.origem AS Origem, b.id AS ID_Animal_Banco, b.codigo AS Codigo_Banco, b.nome AS Nome_Banco
 FROM aux_animal_vivo a
 INNER JOIN NOME_DO_BANCO.animal_vivo b
-	ON lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci;
+	ON trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci;
 
 -- 10) Espécie padrão: id = 1 deve existir em especie e ser "Canis lupus familiaris"
 SELECT 'especie com id = 1 não existe ou é diferente de Canis lupus familiaris' AS Problema
@@ -177,7 +177,7 @@ SELECT a.ID_Animal, a.Nome_Animal, trim(v.`Carteiras entregues`) AS Carteira_Vac
 FROM aux_animal_vivo a
 INNER JOIN `dados_registro_digital_de_anamnese-Vacinas` v
 	ON nullif(trim(v.ID_Animal), '') IS NOT NULL
-	AND lower(replace(v.ID_Animal, ' ', '')) = a.chave
+	AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = a.chave
 WHERE nullif(trim(v.`Carteiras entregues`), '') IS NOT NULL
 AND trim(v.`Carteiras entregues`) NOT REGEXP '^https?://'
 UNION ALL
@@ -185,7 +185,7 @@ SELECT a.ID_Animal, a.Nome_Animal, NULL, concat('Mais de um link encontrado (', 
 FROM aux_animal_vivo a
 INNER JOIN `dados_registro_digital_de_anamnese-Vacinas` v
 	ON nullif(trim(v.ID_Animal), '') IS NOT NULL
-	AND lower(replace(v.ID_Animal, ' ', '')) = a.chave
+	AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = a.chave
 WHERE trim(v.`Carteiras entregues`) REGEXP '^https?://'
 GROUP BY a.ID_Animal, a.Nome_Animal
 HAVING count(DISTINCT trim(v.`Carteiras entregues`)) > 1;

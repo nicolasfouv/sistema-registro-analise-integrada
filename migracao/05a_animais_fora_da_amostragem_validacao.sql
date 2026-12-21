@@ -49,17 +49,17 @@ AND trim(a.`Idade (anos)`) NOT REGEXP '^[0-9]{1,3}$';
 SELECT a.ID_Animal, a.Nome_Animal, b.id AS ID_Animal_Banco, b.codigo AS Codigo_Banco, b.nome AS Nome_Banco
 FROM `dados_registro_digital_de_anamnese-Animais_fora_da_amostragem` a
 INNER JOIN NOME_DO_BANCO.animal_vivo b
-	ON lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(a.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+	ON trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 WHERE nullif(trim(a.ID_Animal), '') IS NOT NULL;
 
 -- 6) Códigos repetidos na própria planilha
 SELECT
-	lower(replace(a.ID_Animal, ' ', '')) AS ID_Normalizado,
+	trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', '')) AS ID_Normalizado,
 	count(*) AS Ocorrencias,
 	group_concat(a.Nome_Animal SEPARATOR ', ') AS Nomes
 FROM `dados_registro_digital_de_anamnese-Animais_fora_da_amostragem` a
 WHERE nullif(trim(a.ID_Animal), '') IS NOT NULL
-GROUP BY lower(replace(a.ID_Animal, ' ', ''))
+GROUP BY trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', ''))
 HAVING count(*) > 1;
 
 -- 7) Espécie padrão: id = 1 deve existir em especie e ser "Canis lupus familiaris"
@@ -77,7 +77,7 @@ SELECT a.ID_Animal, a.Nome_Animal, trim(v.`Carteiras entregues`) AS Carteira_Vac
 FROM `dados_registro_digital_de_anamnese-Animais_fora_da_amostragem` a
 INNER JOIN `dados_registro_digital_de_anamnese-Vacinas` v
 	ON nullif(trim(v.ID_Animal), '') IS NOT NULL
-	AND lower(replace(v.ID_Animal, ' ', '')) = lower(replace(a.ID_Animal, ' ', ''))
+	AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', ''))
 WHERE nullif(trim(a.ID_Animal), '') IS NOT NULL
 AND nullif(trim(v.`Carteiras entregues`), '') IS NOT NULL
 AND trim(v.`Carteiras entregues`) NOT REGEXP '^https?://'
@@ -86,7 +86,7 @@ SELECT a.ID_Animal, a.Nome_Animal, NULL, concat('Mais de um link encontrado (', 
 FROM `dados_registro_digital_de_anamnese-Animais_fora_da_amostragem` a
 INNER JOIN `dados_registro_digital_de_anamnese-Vacinas` v
 	ON nullif(trim(v.ID_Animal), '') IS NOT NULL
-	AND lower(replace(v.ID_Animal, ' ', '')) = lower(replace(a.ID_Animal, ' ', ''))
+	AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', ''))
 WHERE nullif(trim(a.ID_Animal), '') IS NOT NULL
 AND trim(v.`Carteiras entregues`) REGEXP '^https?://'
 GROUP BY a.ID_Animal, a.Nome_Animal

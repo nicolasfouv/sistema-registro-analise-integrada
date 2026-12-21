@@ -18,7 +18,7 @@ FROM (
 	SELECT
 		row_number() OVER () AS linha,
 		nullif(trim(e.ID_Animal), '') AS ID_Animal,
-		lower(replace(e.ID_Animal, ' ', '')) AS chave, -- código sem espaços e em minúsculas, usado na busca do animal
+		trim(LEADING '0' FROM regexp_replace(lower(e.ID_Animal), '[ _]', '')) AS chave, -- código em minúsculas, sem espaços, "_" e zeros do início (trim(LEADING '0' ...)), usado na busca do animal
 		nullif(trim(e.`Data coleta`), '') AS Data_Coleta,
 		nullif(trim(e.`Observações gerais`), '') AS Observacao,
 		-- concat_ws junta as colunas para saber se a linha tem algum dado
@@ -43,7 +43,7 @@ FROM (
 	-- y: marca as datas válidas e as repetições e busca o animal:
 	-- - data_valida -> 1 quando Data_Coleta está no padrão AAAA-MM-DD
 	-- - ocorrencias -> quantas linhas da aba têm o mesmo animal e a mesma data (count(*) OVER (PARTITION BY ...))
-	-- - id_animal_vivo -> animal com o mesmo código, comparado sem espaços e sem diferenciar maiúsculas; NULL se não houver
+	-- - id_animal_vivo -> animal com o mesmo código, comparado sem diferenciar maiúsculas e sem espaços, "_" e zeros do início ("4 LMA" = "04LMA" = "04_LMA"); NULL se não houver
 	SELECT
 		o.linha,
 		o.ID_Animal,
@@ -54,7 +54,7 @@ FROM (
 		count(*) OVER (PARTITION BY o.chave, o.Data_Coleta) AS ocorrencias,
 		(
 			SELECT min(av.id) FROM NOME_DO_BANCO.animal_vivo av
-			WHERE lower(replace(av.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = o.chave COLLATE utf8mb4_unicode_ci
+			WHERE trim(LEADING '0' FROM regexp_replace(lower(av.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = o.chave COLLATE utf8mb4_unicode_ci
 		) AS id_animal_vivo
 	FROM aux_visita_origem o
 	WHERE o.Data_Coleta IS NOT NULL

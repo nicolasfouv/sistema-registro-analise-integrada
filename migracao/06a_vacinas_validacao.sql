@@ -8,7 +8,7 @@ WHERE (
 	nullif(trim(a.ID_Animal), '') IS NOT NULL 
 	AND NOT EXISTS (
 		SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-		WHERE lower(replace(b.codigo, ' ', '')) = lower(replace(a.ID_Animal, ' ', ''))
+		WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', ''))
 	)
 )
 OR (

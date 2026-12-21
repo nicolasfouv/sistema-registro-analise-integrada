@@ -38,7 +38,7 @@ SET @registros_esperados = (
 			nullif(trim(r.ID_Animal), '') IS NOT NULL
 			AND EXISTS (
 				SELECT 1 FROM NOME_DO_BANCO.animal_vivo av
-				WHERE lower(replace(av.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(r.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+				WHERE trim(LEADING '0' FROM regexp_replace(lower(av.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(r.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 			)
 		)
 		OR (
@@ -59,7 +59,7 @@ SET @registros_esperados = (
 		AND (
 			(
 				nullif(trim(r.ID_Animal), '') IS NOT NULL
-				AND lower(replace(av.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(r.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+				AND trim(LEADING '0' FROM regexp_replace(lower(av.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(r.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 			)
 			OR (
 				nullif(trim(r.ID_Animal), '') IS NULL
@@ -76,7 +76,7 @@ SELECT b.id, v.id, NULL, 0, concat(r.data_aplicacao, 'T12:00:00'), t.id FROM aux
 INNER JOIN NOME_DO_BANCO.animal_vivo b
 	ON (
 		nullif(trim(r.ID_Animal), '') IS NOT NULL
-		AND lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(r.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+		AND trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(r.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 	)
 	OR (
 		nullif(trim(r.ID_Animal), '') IS NULL
@@ -96,7 +96,7 @@ WHERE (
 		nullif(trim(r.ID_Animal), '') IS NOT NULL
 		AND EXISTS (
 			SELECT 1 FROM NOME_DO_BANCO.animal_vivo av
-			WHERE lower(replace(av.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(r.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+			WHERE trim(LEADING '0' FROM regexp_replace(lower(av.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(r.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 		)
 	)
 	OR (

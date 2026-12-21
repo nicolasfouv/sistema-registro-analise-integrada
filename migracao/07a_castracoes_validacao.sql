@@ -21,7 +21,7 @@ FROM (
 	SELECT
 		row_number() OVER () AS linha,
 		nullif(trim(e.ID_Animal), '') AS ID_Animal,
-		lower(replace(e.ID_Animal, ' ', '')) AS chave,
+		trim(LEADING '0' FROM regexp_replace(lower(e.ID_Animal), '[ _]', '')) AS chave,
 		nullif(trim(e.Nome_Animal), '') AS Nome_Animal,
 		trim(e.`Castração`) AS Texto,
 		regexp_substr(e.`Castração`, '[0-9]{2}/[0-9]{2}/[0-9]{4}') AS Data_Texto
@@ -64,7 +64,7 @@ SELECT a.ID_Animal, a.Data AS Data_Castracao, a.Texto AS Castracao_Planilha
 FROM aux_castracao_animal a
 WHERE NOT EXISTS (
 	SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-	WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+	WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 );
 
 -- 4) Mais de uma data de castração
@@ -87,6 +87,6 @@ HAVING count(DISTINCT c.Data) > 1;
 SELECT a.ID_Animal, b.id AS ID_Animal_Banco, x.id AS ID_Castracao_Banco, x.data AS Data_Banco, a.Data AS Data_Planilha
 FROM aux_castracao_animal a
 INNER JOIN NOME_DO_BANCO.animal_vivo b
-	ON lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+	ON trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 INNER JOIN NOME_DO_BANCO.castracao x
 	ON x.id_animal_vivo = b.id;

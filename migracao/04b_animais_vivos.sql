@@ -20,32 +20,32 @@ SELECT
 	CASE k.prioridade WHEN 1 THEN 'Exame físico' ELSE 'Vacinas' END AS origem,
     -- Cada campo recebe o primeiro valor preenchido nas linhas do animal
 	(SELECT trim(o.ID_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.ID_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS ID_Animal,
 	(SELECT trim(o.Nome_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Nome_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Nome_Animal,
 	(SELECT trim(o.Tutor) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Tutor), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Tutor,
 	(SELECT trim(o.Sexo) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Sexo), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Sexo,
 	(SELECT trim(o.Idade) FROM aux_origem_animal o
-		WHERE o.prioridade = k.prioridade AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = k.prioridade AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Idade), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Idade,
     -- Nome_Vacinas e Sexo_Vacinas guardam os valores de Vacinas apenas para a verificação de divergências
 	(SELECT trim(o.Nome_Animal) FROM aux_origem_animal o
-		WHERE o.prioridade = 2 AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = 2 AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Nome_Animal), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Nome_Vacinas,
 	(SELECT trim(o.Sexo) FROM aux_origem_animal o
-		WHERE o.prioridade = 2 AND lower(replace(o.ID_Animal, ' ', '')) = k.chave
+		WHERE o.prioridade = 2 AND trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) = k.chave
 		AND nullif(trim(o.Sexo), '') IS NOT NULL ORDER BY o.linha LIMIT 1) AS Sexo_Vacinas
 FROM (
-	SELECT lower(replace(o.ID_Animal, ' ', '')) AS chave, min(o.prioridade) AS prioridade
+	SELECT trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', '')) AS chave, min(o.prioridade) AS prioridade
 	FROM aux_origem_animal o
 	WHERE nullif(trim(o.ID_Animal), '') IS NOT NULL
-	GROUP BY lower(replace(o.ID_Animal, ' ', ''))
+	GROUP BY trim(LEADING '0' FROM regexp_replace(lower(o.ID_Animal), '[ _]', ''))
 ) k;
 
 START TRANSACTION;
@@ -57,7 +57,7 @@ SET @registros_esperados = (
 	AND nullif(trim(a.Sexo), '') IS NOT NULL
 	AND NOT EXISTS (
 		SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-		WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+		WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 	)
 );
 
@@ -84,7 +84,7 @@ SELECT
 	(
 		SELECT max(trim(v.`Carteiras entregues`)) FROM `dados_registro_digital_de_anamnese-Vacinas` v
 		WHERE nullif(trim(v.ID_Animal), '') IS NOT NULL
-		AND lower(replace(v.ID_Animal, ' ', '')) = a.chave
+		AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = a.chave
 		AND trim(v.`Carteiras entregues`) REGEXP '^https?://'
 	),
 	-- Busca tutor
@@ -107,7 +107,7 @@ AND nullif(trim(a.Sexo), '') IS NOT NULL
 -- Animal já cadastrado não é inserido em duplicidade
 AND NOT EXISTS (
 	SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-	WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
+	WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = a.chave COLLATE utf8mb4_unicode_ci
 );
 
 -- Compara a quantidade esperada (@registros_esperados) com a quantidade

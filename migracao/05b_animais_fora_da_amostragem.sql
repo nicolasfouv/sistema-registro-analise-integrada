@@ -13,7 +13,7 @@ SET @registros_esperados = (
 	AND nullif(trim(a.Sexo), '') IS NOT NULL
 	AND NOT EXISTS (
 		SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-		WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(a.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+		WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 	)
 );
 
@@ -40,7 +40,7 @@ SELECT
 	(
 		SELECT max(trim(v.`Carteiras entregues`)) FROM `dados_registro_digital_de_anamnese-Vacinas` v
 		WHERE nullif(trim(v.ID_Animal), '') IS NOT NULL
-		AND lower(replace(v.ID_Animal, ' ', '')) = lower(replace(a.ID_Animal, ' ', ''))
+		AND trim(LEADING '0' FROM regexp_replace(lower(v.ID_Animal), '[ _]', '')) = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', ''))
 		AND trim(v.`Carteiras entregues`) REGEXP '^https?://'
 	),
 	-- Busca tutor
@@ -63,7 +63,7 @@ AND nullif(trim(a.Sexo), '') IS NOT NULL
 -- Animal já cadastrado não é inserido em duplicidade
 AND NOT EXISTS (
 	SELECT 1 FROM NOME_DO_BANCO.animal_vivo b
-	WHERE lower(replace(b.codigo, ' ', '')) COLLATE utf8mb4_unicode_ci = lower(replace(a.ID_Animal, ' ', '')) COLLATE utf8mb4_unicode_ci
+	WHERE trim(LEADING '0' FROM regexp_replace(lower(b.codigo), '[ _]', '')) COLLATE utf8mb4_unicode_ci = trim(LEADING '0' FROM regexp_replace(lower(a.ID_Animal), '[ _]', '')) COLLATE utf8mb4_unicode_ci
 );
 
 -- Compara a quantidade esperada (@registros_esperados) com a quantidade
