@@ -2,10 +2,10 @@ import z from 'zod';
 
 export const sendVeterinarianSampleSchema = z.object({
     id: z.number().int(),
+    storageId: z.number().int(),
     destinationId: z.number().int(),
     statusId: z.number().int(),
     sendDate: z.string().nonempty(),
-    quantity: z.number().int().positive(),
     note: z.string().optional()
 });
 
@@ -13,9 +13,6 @@ export const veterinarianSampleSchema = z.object({
     id: z.number().int(),
     veterinarianVisitId: z.number().int(),
     sampleTypeId: z.number().int(),
-    storageId: z.number().int(),
-    statusId: z.number().int(),
-    quantity: z.number().int().positive(),
     imageLink: z.string().optional(),
     note: z.string().optional(),
     sendSamples: z.array(sendVeterinarianSampleSchema).optional()
@@ -40,17 +37,16 @@ export const getAllVeterinarianSampleOutputSchema = veterinarianSampleSchema.omi
     sampleTypeDescription: z.string().nonempty(),
     liveAnimalId: z.number().int(),
     liveAnimalCode: z.string().nonempty(),
-    storageName: z.string().nonempty(),
-    statusName: z.string().nonempty(),
     sendSamples: z.array(z.object({
         id: z.number().int(),
+        storageId: z.number().int(),
+        storageName: z.string().nonempty(),
         destinationId: z.number().int(),
         destinationName: z.string().nonempty(),
         statusId: z.number().int(),
         statusName: z.string().nonempty(),
         sendDate: z.string().nonempty(),
         sendDateFormatted: z.string().optional(),
-        quantity: z.number().int().positive(),
         note: z.string().optional()
     })).optional(),
     hasStoolAnalysis: z.boolean()

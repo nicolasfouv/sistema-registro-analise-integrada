@@ -11,6 +11,13 @@ import {
     updateVeterinarianSample
 } from "../../../services/liveanimals/veterinarianSampleService";
 
+// Envio no formulário: os campos de seleção ficam vazios ('') até serem escolhidos
+type SendSampleForm = Omit<SendVeterinarianSample, 'storageId' | 'destinationId' | 'statusId'> & {
+    storageId: number | '';
+    destinationId: number | '';
+    statusId: number | '';
+};
+
 interface VeterinarianSampleFormModalProps {
     sample?: GetAllVeterinarianSampleOutput;
     close: () => void;
@@ -30,18 +37,15 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
 
     // Campos do formulário
     const [sampleTypeId, setSampleTypeId] = useState<number | ''>(sample?.sampleTypeId || '');
-    const [statusId, setStatusId] = useState<number | ''>(sample?.statusId || '');
-    const [storageId, setStorageId] = useState<number | ''>(sample?.storageId || '');
-    const [quantity, setQuantity] = useState<number | ''>(sample?.quantity || '');
     const [imageLink, setImageLink] = useState(sample?.imageLink || '');
     const [note, setNote] = useState(sample?.note || '');
-    const [sendSamples, setSendSamples] = useState<SendVeterinarianSample[]>(
+    const [sendSamples, setSendSamples] = useState<SendSampleForm[]>(
         sample?.sendSamples?.map(s => ({
             id: s.id,
+            storageId: s.storageId,
             destinationId: s.destinationId,
             statusId: s.statusId,
             sendDate: s.sendDate ? new Date(s.sendDate).toISOString().slice(0, 10) : '',
-            quantity: s.quantity,
             note: s.note || ''
         })) || []
     );
@@ -124,9 +128,8 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
         }
     }
 
-    function addSendSample(destinationId: number) {
-        if (sendSamples.some(ss => ss.destinationId === destinationId)) return;
-        setSendSamples([...sendSamples, { id: 0, destinationId: destinationId, statusId: 0, sendDate: '', quantity: 0, note: '' }]);
+    function addSendSample(storageId: number) {
+        setSendSamples([...sendSamples, { id: 0, storageId: storageId, destinationId: '', statusId: '', sendDate: '', note: '' }]);
     }
 
     function removeSendSample(index: number) {
@@ -135,7 +138,7 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
 
     function updateSendSample(index: number, field: string, value: any) {
         const updated = [...sendSamples];
-        (updated[index] as any)[field] = ['destinationId', 'statusId', 'quantity'].includes(field) ? Number(value) : value;
+        (updated[index] as any)[field] = ['storageId', 'destinationId', 'statusId'].includes(field) ? (value === '' ? '' : Number(value)) : value;
         setSendSamples(updated);
     }
 
@@ -152,17 +155,14 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
             const data = {
                 veterinarianVisitId: Number(veterinarianVisitId),
                 sampleTypeId: Number(sampleTypeId),
-                storageId: Number(storageId),
-                statusId: Number(statusId),
-                quantity: Number(quantity),
                 imageLink: imageLink || undefined,
                 note: note || undefined,
                 sendSamples: sendSamples.length > 0 ? sendSamples.map(s => ({
                     id: s.id,
-                    destinationId: s.destinationId,
-                    statusId: s.statusId,
+                    storageId: Number(s.storageId),
+                    destinationId: Number(s.destinationId),
+                    statusId: Number(s.statusId),
                     sendDate: s.sendDate,
-                    quantity: s.quantity,
                     note: s.note || undefined,
                 })) : undefined,
             };
@@ -267,63 +267,17 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
                                 </select>
                             </div>
 
-                            {/* Status */}
+                            {/* Link da Imagem */}
                             <div className="flex flex-col">
-                                <label className="text-sm font-bold mb-1 text-left">Status</label>
-                                <select
-                                    value={statusId}
-                                    onChange={(e) => setStatusId(Number(e.target.value))}
-                                    className="border border-border rounded p-2 bg-white"
-                                    required
-                                >
-                                    <option value="">Selecione...</option>
-                                    {options.status.map(s => (
-                                        <option key={s.id} value={s.id}>{s.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            {/* Armazenamento */}
-                            <div className="flex flex-col">
-                                <label className="text-sm font-bold mb-1 text-left">Armazenamento</label>
-                                <select
-                                    value={storageId}
-                                    onChange={(e) => setStorageId(Number(e.target.value))}
-                                    className="border border-border rounded p-2 bg-white"
-                                    required
-                                >
-                                    <option value="">Selecione...</option>
-                                    {options.storages.map(s => (
-                                        <option key={s.id} value={s.id}>{s.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            {/* Quantidade Total */}
-                            <div className="flex flex-col">
-                                <label className="text-sm font-bold mb-1 text-left">Quantidade Total</label>
+                                <label className="text-sm font-bold mb-1 text-left">Link da Imagem (Opcional)</label>
                                 <input
-                                    type="number"
-                                    min={1}
-                                    value={quantity}
-                                    onChange={(e) => setQuantity(e.target.value ? Number(e.target.value) : '')}
+                                    type="text"
+                                    value={imageLink}
+                                    onChange={(e) => setImageLink(e.target.value)}
                                     className="border border-border rounded p-2"
-                                    placeholder="Ex: 0"
-                                    required
+                                    placeholder="Digite o link da imagem..."
                                 />
                             </div>
-                        </div>
-
-                        {/* Link da Imagem */}
-                        <div className="flex flex-col">
-                            <label className="text-sm font-bold mb-1 text-left">Link da Imagem (Opcional)</label>
-                            <input
-                                type="text"
-                                value={imageLink}
-                                onChange={(e) => setImageLink(e.target.value)}
-                                className="border border-border rounded p-2"
-                                placeholder="Digite o link da imagem..."
-                            />
                         </div>
 
                         {/* Observações */}
@@ -345,18 +299,33 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
                             </div>
 
                             {sendSamples.map((ss, index) => {
-                                const selectedDestination = options.destinations.find(d => d.id === ss.destinationId);
+                                const selectedStorage = options.storages.find(s => s.id === ss.storageId);
                                 return (
                                     <div key={index} className="relative flex gap-2 items-end bg-white p-3 border border-border rounded mb-2">
-                                        <div className="grid grid-cols-4 gap-2">
+                                        <div className="grid grid-cols-4 gap-2 w-full">
                                             <div className="flex flex-col">
                                                 <label className="text-xs font-bold mb-1 text-left">Local de Armazenamento</label>
                                                 <input
                                                     className="border border-border rounded p-2 bg-gray-100"
-                                                    value={selectedDestination?.name}
+                                                    value={selectedStorage?.name}
                                                     disabled
                                                     required
                                                 />
+                                            </div>
+
+                                            <div className="flex flex-col">
+                                                <label className="text-xs font-bold mb-1 text-left">Destino</label>
+                                                <select
+                                                    value={ss.destinationId}
+                                                    onChange={(e) => updateSendSample(index, 'destinationId', e.target.value)}
+                                                    className="border border-border rounded p-2 bg-white"
+                                                    required
+                                                >
+                                                    <option value="">Selecione...</option>
+                                                    {options.destinations.map(d => (
+                                                        <option key={d.id} value={d.id}>{d.name}</option>
+                                                    ))}
+                                                </select>
                                             </div>
 
                                             <div className="flex flex-col">
@@ -381,19 +350,6 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
                                                     value={ss.sendDate}
                                                     onChange={(e) => updateSendSample(index, 'sendDate', e.target.value)}
                                                     className="border border-border rounded p-2 bg-white"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="flex flex-col">
-                                                <label className="text-xs font-bold mb-1 text-left">Quantidade</label>
-                                                <input
-                                                    type="number"
-                                                    min={1}
-                                                    value={ss.quantity || ''}
-                                                    onChange={(e) => updateSendSample(index, 'quantity', e.target.value)}
-                                                    className="border border-border rounded p-2 bg-white"
-                                                    placeholder="Ex: 0"
                                                     required
                                                 />
                                             </div>
@@ -424,23 +380,21 @@ export function VeterinarianSampleFormModal({ sample, close, refresh }: Veterina
                                 );
                             })}
                             {/* Adicionar envio */}
-                            {options.destinations.filter(d => !sendSamples.some(ss => ss.destinationId === d.id)).length > 0 && (
-                                <div className="flex items-center gap-3 border border-dashed border-border rounded p-3">
-                                    <label className="text-sm font-bold text-text-main whitespace-nowrap">Adicionar Envio:</label>
-                                    <select
-                                        value=""
-                                        onChange={(e) => {
-                                            if (e.target.value) addSendSample(Number(e.target.value));
-                                        }}
-                                        className="border border-border rounded p-2 bg-white h-10 flex-1"
-                                    >
-                                        <option value="">Selecione um destino para adicionar...</option>
-                                        {options.destinations.filter(d => !sendSamples.some(ss => ss.destinationId === d.id)).map(d => (
-                                            <option key={d.id} value={d.id}>{d.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                            )}
+                            <div className="flex items-center gap-3 border border-dashed border-border rounded p-3">
+                                <label className="text-sm font-bold text-text-main whitespace-nowrap">Adicionar Envio:</label>
+                                <select
+                                    value=""
+                                    onChange={(e) => {
+                                        if (e.target.value) addSendSample(Number(e.target.value));
+                                    }}
+                                    className="border border-border rounded p-2 bg-white h-10 flex-1"
+                                >
+                                    <option value="">Selecione um armazenamento para adicionar...</option>
+                                    {options.storages.map(s => (
+                                        <option key={s.id} value={s.id}>{s.name}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
                         {error && <p className="text-red-500 text-sm">{error}</p>}

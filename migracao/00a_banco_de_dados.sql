@@ -538,15 +538,10 @@ CREATE TABLE `alocacao_amostra_veterinario` (
   `id` int NOT NULL AUTO_INCREMENT,
   `id_visita_veterinaria` int NOT NULL,
   `id_tipo_amostra` int NOT NULL,
-  `id_armazenamento` int NOT NULL,
-  `id_status` int NOT NULL,
   `link_imagem` varchar(191) DEFAULT NULL,
   `observacao` text,
-  `quantidade` int NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `alocacao_amostra_veterinario_id_visita_veterinaria_id_tipo_a_key` (`id_visita_veterinaria`,`id_tipo_amostra`),
-  CONSTRAINT `alocacao_amostra_veterinario_id_armazenamento_fkey` FOREIGN KEY (`id_armazenamento`) REFERENCES `armazem` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `alocacao_amostra_veterinario_id_status_fkey` FOREIGN KEY (`id_status`) REFERENCES `enum_status_alocacao_amostra_veterinario` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `alocacao_amostra_veterinario_id_tipo_amostra_fkey` FOREIGN KEY (`id_tipo_amostra`) REFERENCES `tipo_amostra_veterinaria` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `alocacao_amostra_veterinario_id_visita_veterinaria_fkey` FOREIGN KEY (`id_visita_veterinaria`) REFERENCES `visita_veterinaria` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
@@ -554,14 +549,14 @@ CREATE TABLE `alocacao_amostra_veterinario` (
 CREATE TABLE `envio_amostra_veterinario` (
   `id` int NOT NULL AUTO_INCREMENT,
   `id_alocacao_amostra_veterinario` int NOT NULL,
+  `id_armazenamento` int NOT NULL,
+  `id_destino_amostra` int NOT NULL,
   `id_status` int NOT NULL,
-  `quantidade` int NOT NULL,
   `data_envio` datetime NOT NULL,
   `observacao` text,
-  `id_destino_amostra` int NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `envio_amostra_vet_alocacao_destino_key` (`id_alocacao_amostra_veterinario`,`id_destino_amostra`),
   CONSTRAINT `envio_amostra_veterinario_id_alocacao_amostra_veterinario_fkey` FOREIGN KEY (`id_alocacao_amostra_veterinario`) REFERENCES `alocacao_amostra_veterinario` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `envio_amostra_veterinario_id_armazenamento_fkey` FOREIGN KEY (`id_armazenamento`) REFERENCES `armazem` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `envio_amostra_veterinario_id_status_fkey` FOREIGN KEY (`id_status`) REFERENCES `enum_status_alocacao_amostra_veterinario` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `envio_amostra_veterinario_id_destino_fkey` FOREIGN KEY (`id_destino_amostra`) REFERENCES `destino_amostra` (`id`)
 ) ENGINE=InnoDB;

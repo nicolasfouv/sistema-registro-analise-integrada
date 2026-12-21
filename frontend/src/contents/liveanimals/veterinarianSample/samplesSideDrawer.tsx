@@ -55,7 +55,7 @@ export function SamplesSideDrawer({ filters, onClose }: SamplesSideDrawerProps) 
             pageFilters.push({ field: 'veterinarianVisitDate', value: { type: 'date' as const, from: date, to: date } });
         }
         pageFilters.push({ field: 'liveAnimalCode', value: { type: 'text' as const, term: first.liveAnimalCode } });
-        pageFilters.push({ field: 'assigneeName', value: { type: 'text' as const, term: first.assigneeName } });
+        pageFilters.push({ field: 'veterinarianVisitAssigneeName', value: { type: 'text' as const, term: first.veterinarianVisitAssigneeName } });
     }
     const pageUrl = `/animaisvivos/veterinario/amostras-av?filters=${encodeURIComponent(JSON.stringify(pageFilters))}`;
 
@@ -102,7 +102,7 @@ export function SamplesSideDrawer({ filters, onClose }: SamplesSideDrawerProps) 
                                     <div className="flex flex-col items-start gap-0.5">
                                         <span className="text-sm font-bold text-text-main">{sample.sampleTypeDescription}</span>
                                         <span className="text-xs text-text-light-gray">
-                                            {sample.statusName} · Qtd: {sample.quantity}
+                                            {sample.veterinarianVisitDateFormatted} · Envios: {sample.sendSamples?.length ?? 0}
                                         </span>
                                     </div>
                                     <span className="text-standard-blue text-xs font-bold uppercase">
@@ -120,12 +120,9 @@ export function SamplesSideDrawer({ filters, onClose }: SamplesSideDrawerProps) 
                                         <div className="gap-2 w-full text-sm grid grid-cols-2 mt-3">
                                             <Field label="Código do Animal" value={sample.liveAnimalCode} />
                                             <Field label="Data da Visita" value={sample.veterinarianVisitDateFormatted || ''} />
-                                            <Field label="Responsável" value={sample.assigneeName} />
+                                            <Field label="Responsável" value={sample.veterinarianVisitAssigneeName} />
                                             <Field label="Tipo da Amostra" value={sample.sampleTypeDescription} />
-                                            <Field label="Status" value={sample.statusName} />
-                                            <Field label="Armazenamento" value={sample.storageName} />
-                                            <Field label="Quantidade Total" value={String(sample.quantity)} />
-                                            <Field label="Link da Imagem" value={sample.imageLink || 'Nenhum link informado'} />
+                                            <Field label="Link da Imagem" value={sample.imageLink || 'Nenhum link informado'} fullWidth />
                                         </div>
                                         {sample.note && (
                                             <div className="mt-2">
@@ -141,10 +138,10 @@ export function SamplesSideDrawer({ filters, onClose }: SamplesSideDrawerProps) 
                                                 </h4>
                                                 {sample.sendSamples.map(ss => (
                                                     <div key={ss.id} className="gap-2 w-full text-sm grid grid-cols-2 mb-2 border border-border rounded p-2">
+                                                        <Field label="Armazenamento" value={ss.storageName} />
                                                         <Field label="Destino" value={ss.destinationName} />
                                                         <Field label="Status" value={ss.statusName} />
                                                         <Field label="Data de Envio" value={ss.sendDateFormatted || ''} />
-                                                        <Field label="Quantidade" value={String(ss.quantity)} />
                                                         {ss.note && <Field label="Observações" value={ss.note} fullWidth />}
                                                     </div>
                                                 ))}

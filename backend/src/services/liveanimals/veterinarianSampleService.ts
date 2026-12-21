@@ -4,8 +4,11 @@ import {
     type GetAllVeterinarianSampleOutput,
     type GetFormOptionsVeterinarianSampleOutput,
     type CreateVeterinarianSampleInput,
-    type UpdateVeterinarianSampleInput
+    type UpdateVeterinarianSampleInput,
+    type SendVeterinarianSample
 } from "@sirai/shared-types";
+
+type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 export class VeterinarianSampleService {
     private auditService = new AuditService();
@@ -25,20 +28,18 @@ export class VeterinarianSampleService {
                     }
                 },
                 sampleType: { select: { id: true, description: true } },
-                status: { select: { id: true, name: true } },
-                storage: { select: { id: true, name: true } },
-                quantity: true,
                 imageLink: true,
                 note: true,
                 sendSampleVeterinarian: {
                     select: {
                         id: true,
+                        storage: { select: { id: true, name: true } },
                         destination: { select: { id: true, name: true } },
                         status: { select: { id: true, name: true } },
-                        quantity: true,
                         sendDate: true,
                         note: true
-                    }
+                    },
+                    orderBy: { sendDate: 'asc' }
                 },
             },
             orderBy: {
@@ -80,21 +81,17 @@ export class VeterinarianSampleService {
                     veterinarianVisitAssigneeName: s.veterinarianVisit.assignee.name,
                     sampleTypeId: s.sampleType.id,
                     sampleTypeDescription: s.sampleType.description,
-                    statusId: s.status.id,
-                    statusName: s.status.name,
-                    storageId: s.storage.id,
-                    storageName: s.storage.name,
-                    quantity: s.quantity,
                     imageLink: s.imageLink || undefined,
                     note: s.note || undefined,
                     sendSamples: s.sendSampleVeterinarian.map(sends => ({
                         id: sends.id,
+                        storageId: sends.storage.id,
+                        storageName: sends.storage.name,
                         destinationId: sends.destination.id,
                         destinationName: sends.destination.name,
                         statusId: sends.status.id,
                         statusName: sends.status.name,
                         sendDate: sends.sendDate.toISOString(),
-                        quantity: sends.quantity,
                         note: sends.note || undefined
                     })),
                     hasStoolAnalysis: s.veterinarianVisit.stoolAnalysis.length > 0 && s.sampleType.description.toLowerCase().includes('fezes')
@@ -161,22 +158,6 @@ export class VeterinarianSampleService {
             });
             if (!existingSampleType) throw new Error('Tipo de amostra não encontrado.');
 
-            // Verifica se o status existe
-            const existingStatus = await tx.enumVeterinarianSampleAllocationStatus.findUnique({
-                where: {
-                    id: data.statusId
-                }
-            });
-            if (!existingStatus) throw new Error('Status não encontrado.');
-
-            // Verifica se o storage existe
-            const existingStorage = await tx.storage.findUnique({
-                where: {
-                    id: data.storageId
-                }
-            });
-            if (!existingStorage) throw new Error('Storage não encontrado.');
-
             // Verifica se a amostra já existe
             const existingSample = await tx.sampleAllocationVeterinarian.findFirst({
                 where: {
@@ -191,32 +172,13 @@ export class VeterinarianSampleService {
                 data: {
                     veterinarianVisitId: data.veterinarianVisitId,
                     sampleTypeId: data.sampleTypeId,
-                    storageId: data.storageId,
-                    statusId: data.statusId,
-                    quantity: data.quantity,
                     imageLink: data.imageLink || null,
                     note: data.note || null
                 }
             });
 
             if (data.sendSamples) {
-                // Verifica duplicidade de amostras enviadas
-                data.sendSamples.forEach(sendSample => {
-                    const countStorageId = data.sendSamples!.filter(sends => sends.destinationId === sendSample.destinationId).length;
-                    if (countStorageId > 1) throw new Error('Não é possível enviar a mesma amostra para o mesmo local.')
-                });
-
-                // Verifica se a data de envio não é anterior à data da visita
-                const visitDate = new Date(existingVisit.date);
-                visitDate.setUTCHours(0, 0, 0, 0);
-                data.sendSamples.forEach(sendSample => {
-                    const sendDate = new Date(sendSample.sendDate + 'T00:00:00Z');
-                    if (sendDate < visitDate) throw new Error('A data de envio da amostra não pode ser anterior à data da visita veterinária.');
-                });
-
-                // Verifica se a quantidade total de amostras enviadas não excede a quantidade total de amostras
-                const totalQuantity = data.sendSamples.reduce((acc, sendSample) => acc + sendSample.quantity, 0);
-                if (totalQuantity > data.quantity) throw new Error('A quantidade de amostras enviadas não pode exceder a quantidade total de amostras.');
+                await this.validateSendSamples(tx, data.sendSamples, existingVisit.date);
             }
 
             // Cria as amostras enviadas
@@ -226,9 +188,9 @@ export class VeterinarianSampleService {
                     const sendSampleCreated = await tx.sendSampleVeterinarian.create({
                         data: {
                             sampleAllocationVeterinarianId: sample.id,
+                            storageId: sendSample.storageId,
                             destinationId: sendSample.destinationId,
                             statusId: sendSample.statusId,
-                            quantity: sendSample.quantity,
                             sendDate: new Date(sendSample.sendDate + 'T12:00:00'),
                             note: sendSample.note || null
                         }
@@ -278,22 +240,6 @@ export class VeterinarianSampleService {
             });
             if (!existingSampleType) throw new Error('Tipo de amostra não encontrado.');
 
-            // Verifica se o status existe
-            const existingStatus = await tx.enumVeterinarianSampleAllocationStatus.findUnique({
-                where: {
-                    id: data.statusId
-                }
-            });
-            if (!existingStatus) throw new Error('Status não encontrado.');
-
-            // Verifica se o storage existe
-            const existingStorage = await tx.storage.findUnique({
-                where: {
-                    id: data.storageId
-                }
-            });
-            if (!existingStorage) throw new Error('Storage não encontrado.');
-
             // Verifica se a nova amostra veterinária já existe
             const existingSampleWithSameData = await tx.sampleAllocationVeterinarian.findFirst({
                 where: {
@@ -310,32 +256,13 @@ export class VeterinarianSampleService {
                 data: {
                     veterinarianVisitId: data.veterinarianVisitId,
                     sampleTypeId: data.sampleTypeId,
-                    storageId: data.storageId,
-                    statusId: data.statusId,
-                    quantity: data.quantity,
                     imageLink: data.imageLink || null,
                     note: data.note || null,
                 }
             });
 
             if (data.sendSamples) {
-                // Verifica duplicidade de amostras enviadas
-                data.sendSamples.forEach(sendSample => {
-                    const countDestinationId = data.sendSamples!.filter(sends => sends.destinationId === sendSample.destinationId).length;
-                    if (countDestinationId > 1) throw new Error('Não é possível enviar a mesma amostra para o mesmo local.')
-                });
-
-                // Verifica se a data de envio não é anterior à data da visita
-                const visitDate = new Date(existingVisit.date);
-                visitDate.setUTCHours(0, 0, 0, 0);
-                data.sendSamples.forEach(sendSample => {
-                    const sendDate = new Date(sendSample.sendDate + 'T00:00:00Z');
-                    if (sendDate < visitDate) throw new Error('A data de envio da amostra não pode ser anterior à data da visita veterinária.');
-                });
-
-                // Verifica se a quantidade total de amostras enviadas não excede a quantidade total de amostras
-                const totalQuantity = data.sendSamples.reduce((acc, sendSample) => acc + sendSample.quantity, 0);
-                if (totalQuantity > data.quantity) throw new Error('A quantidade de amostras enviadas não pode exceder a quantidade total de amostras.');
+                await this.validateSendSamples(tx, data.sendSamples, existingVisit.date);
             }
 
             // Deleta as amostras enviadas antigas
@@ -350,9 +277,9 @@ export class VeterinarianSampleService {
                     const sendSampleCreated = await tx.sendSampleVeterinarian.create({
                         data: {
                             sampleAllocationVeterinarianId: sample.id,
+                            storageId: sendSample.storageId,
                             destinationId: sendSample.destinationId,
                             statusId: sendSample.statusId,
-                            quantity: sendSample.quantity,
                             sendDate: new Date(sendSample.sendDate + 'T12:00:00'),
                             note: sendSample.note || null
                         }
@@ -419,6 +346,29 @@ export class VeterinarianSampleService {
             await this.auditService.logTransaction(requesterId, this.formId, 'DELETE', changes);
 
             return { message: 'Amostra veterinária deletada com sucesso.' };
+        });
+    }
+
+    // Valida os envios: armazenamento, destino e status cadastrados e data de envio não anterior à data da visita
+    private async validateSendSamples(tx: TransactionClient, sendSamples: SendVeterinarianSample[], visitDateValue: Date) {
+        const storageIds = [...new Set(sendSamples.map(s => s.storageId))];
+        const destinationIds = [...new Set(sendSamples.map(s => s.destinationId))];
+        const statusIds = [...new Set(sendSamples.map(s => s.statusId))];
+
+        const [storages, destinations, status] = await Promise.all([
+            tx.storage.count({ where: { id: { in: storageIds } } }),
+            tx.destinationSample.count({ where: { id: { in: destinationIds } } }),
+            tx.enumVeterinarianSampleAllocationStatus.count({ where: { id: { in: statusIds } } })
+        ]);
+        if (storages !== storageIds.length) throw new Error('Armazenamento não encontrado.');
+        if (destinations !== destinationIds.length) throw new Error('Destino não encontrado.');
+        if (status !== statusIds.length) throw new Error('Status não encontrado.');
+
+        const visitDate = new Date(visitDateValue);
+        visitDate.setUTCHours(0, 0, 0, 0);
+        sendSamples.forEach(sendSample => {
+            const sendDate = new Date(sendSample.sendDate + 'T00:00:00Z');
+            if (sendDate < visitDate) throw new Error('A data de envio da amostra não pode ser anterior à data da visita veterinária.');
         });
     }
 

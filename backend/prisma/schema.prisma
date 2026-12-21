@@ -844,23 +844,16 @@ model sorologyAgent {
 }
 
 model sampleAllocationVeterinarian {
-  id                     Int                                    @id @default(autoincrement())
-  veterinarianVisitId    Int                                    @map("id_visita_veterinaria")
-  sampleTypeId           Int                                    @map("id_tipo_amostra")
-  storageId              Int                                    @map("id_armazenamento")
-  statusId               Int                                    @map("id_status")
-  imageLink              String?                                @map("link_imagem")
-  note                   String?                                @map("observacao") @db.Text
-  quantity               Int                                    @map("quantidade")
-  storage                storage                                @relation(fields: [storageId], references: [id])
-  status                 enumVeterinarianSampleAllocationStatus @relation(fields: [statusId], references: [id])
-  sampleType             veterinarianSampleType                 @relation(fields: [sampleTypeId], references: [id])
-  veterinarianVisit      veterinarianVisit                      @relation(fields: [veterinarianVisitId], references: [id])
+  id                     Int                      @id @default(autoincrement())
+  veterinarianVisitId    Int                      @map("id_visita_veterinaria")
+  sampleTypeId           Int                      @map("id_tipo_amostra")
+  imageLink              String?                  @map("link_imagem")
+  note                   String?                  @map("observacao") @db.Text
+  sampleType             veterinarianSampleType   @relation(fields: [sampleTypeId], references: [id])
+  veterinarianVisit      veterinarianVisit        @relation(fields: [veterinarianVisitId], references: [id])
   sendSampleVeterinarian sendSampleVeterinarian[]
 
   @@unique([veterinarianVisitId, sampleTypeId])
-  @@index([storageId], map: "alocacao_amostra_veterinario_id_armazenamento_fkey")
-  @@index([statusId], map: "alocacao_amostra_veterinario_id_status_fkey")
   @@index([sampleTypeId], map: "alocacao_amostra_veterinario_id_tipo_amostra_fkey")
   @@map("alocacao_amostra_veterinario")
 }
@@ -868,16 +861,18 @@ model sampleAllocationVeterinarian {
 model sendSampleVeterinarian {
   id                             Int                                    @id @default(autoincrement())
   sampleAllocationVeterinarianId Int                                    @map("id_alocacao_amostra_veterinario")
+  storageId                      Int                                    @map("id_armazenamento")
   destinationId                  Int                                    @map("id_destino_amostra")
-  destination                    destinationSample                      @relation(fields: [destinationId], references: [id])
   statusId                       Int                                    @map("id_status")
-  quantity                       Int                                    @map("quantidade")
   sendDate                       DateTime                               @map("data_envio") @db.DateTime(0)
   note                           String?                                @map("observacao") @db.Text
   sampleAllocationVeterinarian   sampleAllocationVeterinarian           @relation(fields: [sampleAllocationVeterinarianId], references: [id])
+  storage                        storage                                @relation(fields: [storageId], references: [id])
+  destination                    destinationSample                      @relation(fields: [destinationId], references: [id])
   status                         enumVeterinarianSampleAllocationStatus @relation(fields: [statusId], references: [id])
 
-  @@unique([sampleAllocationVeterinarianId, destinationId])
+  @@index([sampleAllocationVeterinarianId], map: "envio_amostra_veterinario_id_alocacao_amostra_veterinario_fkey")
+  @@index([storageId], map: "envio_amostra_veterinario_id_armazenamento_fkey")
   @@index([destinationId], map: "envio_amostra_veterinario_id_destino_fkey")
   @@index([statusId], map: "envio_amostra_veterinario_id_status_fkey")
   @@map("envio_amostra_veterinario")
@@ -892,10 +887,9 @@ model destinationSample {
 }
 
 model enumVeterinarianSampleAllocationStatus {
-  id                           Int                            @id @default(autoincrement())
-  name                         String                         @map("nome")
-  sampleAllocationVeterinarian sampleAllocationVeterinarian[]
-  sendSampleVeterinarian       sendSampleVeterinarian[]
+  id                     Int                      @id @default(autoincrement())
+  name                   String                   @map("nome")
+  sendSampleVeterinarian sendSampleVeterinarian[]
 
   @@map("enum_status_alocacao_amostra_veterinario")
 }
@@ -926,10 +920,10 @@ model necropsySampleType {
 }
 
 model storage {
-  id                           Int                            @id @default(autoincrement())
-  name                         String                         @map("nome")
-  sampleAllocationNecropsy     sampleAllocationNecropsy[]
-  sampleAllocationVeterinarian sampleAllocationVeterinarian[]
+  id                       Int                        @id @default(autoincrement())
+  name                     String                     @map("nome")
+  sampleAllocationNecropsy sampleAllocationNecropsy[]
+  sendSampleVeterinarian   sendSampleVeterinarian[]
 
   @@map("armazem")
 }
